@@ -15,7 +15,7 @@
 
 | Компонент | Технологии |
 |---|---|
-| Backend | Java 21, Spring Boot 3, Spring Web, Spring Data JPA, Spring Security |
+| Backend | Java 21, Spring Boot 3, Spring Web, Spring JDBC, Spring Security |
 | Frontend | JavaScript, React, Vite |
 | База данных | PostgreSQL 17, Flyway |
 | API | REST, JSON |
@@ -27,9 +27,9 @@
 Понадобятся JDK 21, Maven, Node.js 20+ и Docker.
 
 1. В корне репозитория: `docker compose up -d`
-2. В каталоге `backend`: `mvn spring-boot:run`
+2. Для демонстрации задайте пароли по [инструкции](docs/management/defense.md) и в каталоге `backend` выполните `SPRING_PROFILES_ACTIVE=demo mvn spring-boot:run`.
 3. В каталоге `frontend`: `npm install`, затем `npm run dev`
 4. Проверка сервера: http://localhost:8080/api/health
 5. Frontend: http://localhost:5173
 
-Для демонстрации используются тестовые данные.
+Комплект для сдачи и сведения о проверенной версии собраны в [оглавлении курсовой работы](docs/management/coursework.md).

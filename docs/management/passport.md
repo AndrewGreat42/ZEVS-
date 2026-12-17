@@ -24,7 +24,7 @@
 **Не входит:** внешние площадки бронирования, платежи, CRM-рассылки, мобильное приложение, бухгалтерский учёт, несколько гостиниц.
 
 ## Технологии
-Backend: Java 21, Spring Boot 3, Spring Security, Spring Data JPA. Frontend: JavaScript, React, Vite. БД: PostgreSQL 17, Flyway. Инфраструктура: GitHub, Issues/Projects, Docker Compose.
+Backend: Java 21, Spring Boot 3, Spring Security, Spring JDBC. Frontend: JavaScript, React, Vite. БД: PostgreSQL 17, Flyway. Инфраструктура: GitHub, Issues/Projects, Docker Compose.
 
 ## Планируемые результаты
 1. Требования, API-контракт, ER-схема и архитектура.
