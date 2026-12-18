@@ -1,22 +1,17 @@
-# Документация ZEVS
+# ZEVS Hotel CRM · документация
 
-## Требования
-- [Функциональные требования](requirements/requirements.md)
-- [Бизнес-правила](requirements/business-rules.md)
+Курсовая работа по дисциплине «Управление ИТ-проектами», группа 4371. Преподаватель — Ерошкин Александр Владимирович.
 
-## Проектирование системы
-- [Архитектура](design/architecture.md)
-- [ER-схема и база данных](design/database.md)
-- [REST API](design/api.md)
-- [Клиентская часть](design/frontend.md)
+| Этап | Материалы |
+|---|---|
+| КТ1. Тема и команда | [Состав команды](../README.md) · [Паспорт проекта](management/ZEVS-passport.docx) |
+| КТ2. Планирование | [План Microsoft Project](management/ZEVS-Project.xml) · [Диаграмма Ганта](management/ZEVS-Gantt.pdf) · [Задачи и учёт времени](management/ZEVS.xlsx) |
+| КТ2. Бюджет | [Смета v12](management/ZEVS-estimate.xlsm) · [Расчёт по задачам](management/ZEVS-budget.xlsx) · [Квартальное приложение к паспорту](management/ZEVS-funding.xlsx) |
+| КТ3. Разработка | [ТЗ, UML, руководства и сценарии испытаний](management/ZEVS-Техническая-документация.docx) · [API](design/api.md) · [Схема БД](design/database.md) |
+| КТ4. Приёмка | [Журнал опытной эксплуатации и протокол ПСИ](management/ZEVS-acceptance.docx) · [Проект итогового отчёта](management/ZEVS-report.docx) · [Презентация](management/ZEVS-defense.pptx) |
 
-## Организация проекта
-- [Команда и роли](management/roles.md)
-- [Паспорт проекта](management/passport.md)
-- [Календарный план](management/plan.md)
-- [Смета](management/budget.md)
-- [Реестр задач](management/backlog.md)
-- [Учёт времени](management/time-tracking.md)
-- [Риски](management/risks.md)
-- [Материалы защиты](management/defense.md)
-- [Проверка готовности](management/readiness-checklist.md)
+**Плановые затраты** составляют 140 000 ₽ за 280 часов работы. С резервом 10% лимит равен 154 000 ₽. Фактическое время участники фиксируют в [журнале](../time/time-log.csv).
+
+В `ZEVS.xlsx` на листе «Испытания» записаны результаты 23 сценариев от 17.12.2026 для рабочей копии `work` с миграцией V2. Приёмка общей сборки ещё не проводилась. Для неё предусмотрен лист «ПСИ».
+
+Паспорт и смета оформлены по шаблонам курса. Связь требований со сценариями проверок построена по [примеру movie-service](https://github.com/extaezy/movie-service/tree/7780fd46f2fb370d46860bdd56248ee1cbb896c0/docs).

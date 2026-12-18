@@ -1,35 +1,25 @@
-# ZEVS — Hotel CRM
+# ZEVS Hotel CRM
 
-**Тема:** Разработка CRM-системы для автоматизации деятельности малого гостиничного предприятия.
+CRM для одной гостиницы. Сотрудник стойки ведёт карточки гостей, оформляет брони, заезд и выезд. Администратор также управляет номерами и тарифами.
 
-Учебный проект команды из четырёх человек. CRM предназначена для работы с номерным фондом, гостями и бронированиями небольшого отеля, включая заселение, выезд и проверку доступности номеров.
+[Документация и материалы курсовой](docs/README.md) · [API](docs/design/api.md) · [Схема базы данных](docs/design/database.md)
 
-## Команда и управление проектом
+## Команда · группа 4371
 
-- [Состав и распределение ролей](docs/management/roles.md)
-- [Паспорт проекта](docs/management/passport.md)
-- [План-график](docs/management/plan.md)
+| Участник | Ответственность | Задачи |
+|---|---|---|
+| Андрей Великий | Документация и Git | T-01–T-03 |
+| Илья Смирнов | Сервер и API | T-04–T-08 |
+| Элина Жамбалдоржиева | Интерфейс | T-09–T-12 |
+| Илья Ежов | База данных и тестирование | T-13–T-16 |
 
+## Запуск каркаса
 
-## Технологический стек
+В ветке `team/docs-git` доступны клиент React, проверка связи со Spring Boot и миграции PostgreSQL 17. Для запуска нужны JDK 21, Maven, Node.js 20+ и Docker Compose.
 
-| Компонент | Технологии |
-|---|---|
-| Backend | Java 21, Spring Boot 3, Spring Web, Spring Data JPA, Spring Security |
-| Frontend | JavaScript, React, Vite |
-| База данных | PostgreSQL 17, Flyway |
-| API | REST, JSON |
-| Тестирование | JUnit 5, GitHub Actions |
-| Инфраструктура | GitHub, Issues/Projects, Docker Compose |
+1. В корне проекта запустите БД командой `docker compose up -d --wait db`.
+2. В каталоге `backend` выполните `mvn spring-boot:run`.
+3. В другом терминале в каталоге `frontend` выполните `npm install`, затем `npm run dev`.
+4. Откройте [интерфейс](http://localhost:5173/). При доступном [сервере](http://localhost:8080/api/health) появится «API подключён».
 
-## Локальный запуск
-
-Понадобятся JDK 21, Maven, Node.js 20+ и Docker.
-
-1. В корне репозитория: `docker compose up -d`
-2. В каталоге `backend`: `mvn spring-boot:run`
-3. В каталоге `frontend`: `npm install`, затем `npm run dev`
-4. Проверка сервера: http://localhost:8080/api/health
-5. Frontend: http://localhost:5173
-
-Для демонстрации используются тестовые данные.
+Вход сотрудников и бронирование требуют сборки с `DeskController` и клиентом `frontend/src/api.js`. Порядок развёртывания приведён в разделе 03 [технической документации](docs/management/ZEVS-Техническая-документация.docx).

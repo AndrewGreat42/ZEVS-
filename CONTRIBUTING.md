@@ -1,11 +1,8 @@
-# Правила работы команды
+# Работа с изменениями
 
-1. Каждая задача оформляется в GitHub Issues с номером из [docs/management/backlog.md](docs/management/backlog.md), исполнителем, оценкой и критерием приёмки.
-2. Ветки: feature/номер-название, fix/номер-название.
-3. Изменения интегрируются через Pull Request, просматриваемый другим участником.
-4. В описании PR указывать связанный Issue и результат проверки.
-5. После реальной рабочей сессии вносить время в [time/time-log.csv](time/time-log.csv).
-6. Не коммитить .env, пароли, токены, настоящие персональные данные гостей, папки target или node_modules.
-7. Изменения бизнес-логики должны отражаться в docs/requirements/requirements.md, docs/requirements/business-rules.md и docs/design/api.md.
+1. Выберите задачу на листе «Задачи» [книги проекта](docs/management/ZEVS.xlsx). Для GitHub доступны шаблоны [задачи](.github/ISSUE_TEMPLATE/feature.md) и [ошибки](.github/ISSUE_TEMPLATE/bug.md).
+2. Создайте ветку от актуальной `main`, например `feature/T-13-db-migrations`. Ветки направлений — `team/docs-git`, `team/backend`, `team/frontend` и `team/database-tests`.
+3. При изменении поведения обновите [контракт API](docs/design/api.md), требования и сценарии проверок. Запишите [время работы](time/README.md).
+4. Откройте [Pull Request](.github/pull_request_template.md) с описанием изменений, ссылкой на задачу и результатами проверок. Перед слиянием в `main` дождитесь проверки другим участником и успешного CI.
 
-Готовность задачи: результат работает, тесты пройдены, документация актуальна, PR просмотрен, время записано.
+В Git не должны попадать пароли, токены, реальные данные гостей, `.env`, `target` и `node_modules`.

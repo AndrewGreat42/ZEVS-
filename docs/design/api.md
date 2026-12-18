@@ -1,85 +1,53 @@
-# API-контракт v1 (проект)
+# API гостиничной CRM
 
-Базовый префикс бизнес-API: `/api/v1`, формат JSON.
+`GET /api/health` проверяет доступность сервера. Каркас возвращает `200 OK` и `{"status":"UP","service":"ZEVS Hotel CRM"}`.
 
-## Проверка состояния сервера
+Ниже описан контракт сборки с `DeskController`. Все пути в таблице начинаются с `/api/v1`. Даты передаются в формате `YYYY-MM-DD`.
 
-```http
-GET /api/health
-200 OK
-{"status":"UP","service":"ZEVS Hotel CRM"}
+```mermaid
+flowchart LR
+  UI[React] -->|HTTP| Auth[Spring Security]
+  Auth --> API[DeskController]
+  API -->|Spring JDBC| DB[(PostgreSQL 17)]
+  Flyway -->|V1 и V2| DB
 ```
 
-## Авторизация
+## Доступ и операции
 
-```http
-POST /api/v1/auth/login
-POST /api/v1/auth/logout
-GET  /api/v1/auth/me
-```
+Для входа передайте `username` и `password` в формате `application/x-www-form-urlencoded`. Для остальных данных используется JSON. Клиент сохраняет cookie сеанса. Перед каждым POST или PUT, включая вход и выход, клиент запрашивает `GET /api/v1/auth/csrf` и отправляет `token` в заголовке с именем из `headerName`.
 
-## Номерной фонд
+| Раздел | Методы и пути | Параметры и права |
+|---|---|---|
+| Сеанс | `POST /auth/login`, `GET /auth/me`, `POST /auth/logout` | Вход и выход возвращают 204. Неверный пароль — 401 |
+| Номера | `GET /rooms`, `GET /rooms/{id}`, `GET /rooms/available` | Фильтр `category`. Для доступности нужны `checkIn` и `checkOut` |
+| Изменение номера | `POST /rooms`, `PUT /rooms/{id}` | Только `ADMIN`. Поля `number`, `category`, `capacity`, `pricePerNight` и необязательное `active` |
+| Гости | `GET /guests`, `GET /guests/{id}`, `POST /guests`, `PUT /guests/{id}` | Поиск по имени или телефону через `query`. Обязательны `fullName` и `phone`, поле `email` необязательно |
+| Бронирования | `GET /bookings`, `GET /bookings/{id}`, `POST /bookings`, `PUT /bookings/{id}` | Фильтры `status`, `checkIn`, `checkOut`. В выборку попадают брони, пересекающие период |
+| Статус | `POST /bookings/{id}/{action}` | Действия `confirm`, `cancel`, `check-in` и `check-out`. Успех — 204 |
+| Сводка | `GET /dashboard?date=2027-01-10` | `activeRooms`, `occupiedRooms`, `arrivals` и `departures` за указанную дату |
 
-```http
-GET  /api/v1/rooms?category=STANDARD
-GET  /api/v1/rooms/{id}
-POST /api/v1/rooms                     # ADMIN
-PUT  /api/v1/rooms/{id}                # ADMIN
-GET  /api/v1/rooms/available?checkIn=2026-11-10&checkOut=2026-11-13
-```
+## Создание и перенос брони
 
-## Гости
-
-```http
-GET  /api/v1/guests?query=Иванов
-GET  /api/v1/guests/{id}
-POST /api/v1/guests
-PUT  /api/v1/guests/{id}
-```
-
-## Брони
-
-```http
-GET  /api/v1/bookings?status=CONFIRMED
-GET  /api/v1/bookings/{id}
-POST /api/v1/bookings
-PUT  /api/v1/bookings/{id}
-POST /api/v1/bookings/{id}/confirm
-POST /api/v1/bookings/{id}/cancel
-POST /api/v1/bookings/{id}/check-in
-POST /api/v1/bookings/{id}/check-out
-```
-
-## Сводка
-
-```http
-GET /api/v1/dashboard?date=2026-11-15
-```
-
-### Пример запроса создания брони
+`POST /api/v1/bookings`
 
 ```json
-{"roomId":1,"guestId":2,"checkIn":"2026-11-10","checkOut":"2026-11-13"}
+{"roomId":1,"guestId":2,"checkIn":"2027-01-10","checkOut":"2027-01-12"}
 ```
 
-При успехе: `201 Created` с ID, статусом `PENDING` и суммой. Если номер занят: `409 Conflict`.
+При цене 3 500 ₽ за ночь сервер вернёт `201 Created`, идентификатор, статус `PENDING` и сумму `totalAmount` 7 000 ₽. При [пересечении дат](database.md) сервер вернёт `409 Conflict` с кодом `ROOM_NOT_AVAILABLE`.
 
-### Коды и ошибки
+До заселения бронь можно перенести через `PUT /api/v1/bookings/{id}` с полями `roomId`, `checkIn` и `checkOut`. При смене номера применяется тариф нового номера. При изменении только дат сохраняется прежний тариф.
 
-- `200` — успешное чтение/изменение;
-- `201` — создано;
-- `204` — успешное действие без тела;
-- `400` — некорректные данные;
-- `401` — не вошёл в систему;
-- `403` — запрещённая ролью операция;
-- `404` — объект отсутствует;
-- `409` — конфликт броней или перехода статуса;
-- `500` — неожиданная ошибка.
-
-**Формат ошибки:**
-
-```json
-{"code":"ROOM_NOT_AVAILABLE","message":"Номер уже забронирован на выбранные даты"}
+```mermaid
+stateDiagram-v2
+  [*] --> PENDING
+  PENDING --> CONFIRMED: confirm
+  PENDING --> CANCELLED: cancel
+  CONFIRMED --> CANCELLED: cancel
+  CONFIRMED --> CHECKED_IN: check-in
+  CHECKED_IN --> CHECKED_OUT: check-out
+  CANCELLED --> [*]
+  CHECKED_OUT --> [*]
 ```
 
-Способ хранения сессии и защиты входа необходимо детализировать при реализации FR-01/FR-18. Реальные персональные данные в учебных тестах не используются.
+Недопустимые даты дают 400, отсутствие сеанса — 401, недостаточные права — 403, неизвестная запись — 404, запрещённая смена статуса — 409.
