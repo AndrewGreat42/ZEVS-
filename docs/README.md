@@ -7,7 +7,7 @@
 | КТ1. Тема и команда | [Состав команды](../README.md) |
 | КТ2. Планирование |  [Диаграмма Ганта](management/ZEVS-Gantt.pdf) · [Задачи и учёт времени](management/ZEVS.xlsx) |
 | КТ2. Бюджет | [Смета ](management/ZEVS-estimate.xlsm) · [Расчёт по задачам](management/ZEVS-budget.xlsx) |
-| КТ3. Разработка | [ТЗ, UML, руководства и сценарии испытаний](management/ZEVS-Техническая-документация.docx) · [API](design/api.md) · [Схема БД](design/database.md) |
+| КТ3. Разработка | [ТЗ, UML, руководства и сценарии испытаний](management/ZEVS-Техническая-документация.docx) · [Схема БД](design/database.md) |
 | КТ4. Приёмка | [Журнал опытной эксплуатации и протокол ПСИ](management/ZEVS-acceptance.docx) · [Проект итогового отчёта](management/ZEVS-report.docx) · [Презентация](management/ZEVS-defense.pptx) |
 
 **Плановые затраты** составляют 140 000 ₽ за 280 часов работы. С резервом 10% лимит равен 154 000 ₽. Фактическое время участники фиксируют в [журнале](../time/time-log.csv).
