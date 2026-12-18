@@ -3,9 +3,11 @@
   <SaveVersion>14</SaveVersion>
   <Name>ZEVS</Name>
   <Title>ZEVS Hotel CRM</Title>
+  <Subject>Готовность 18.12.2026, резерв даты защиты 25.12.2026</Subject>
+  <Author>Андрей Великий</Author>
   <ScheduleFromStart>1</ScheduleFromStart>
   <StartDate>2026-10-19T08:00:00</StartDate>
-  <FinishDate>2026-12-11T17:00:00</FinishDate>
+  <FinishDate>2026-12-18T17:00:00</FinishDate>
   <CurrencyDigits>2</CurrencyDigits>
   <CurrencySymbol>₽</CurrencySymbol>
   <CurrencyCode>RUB</CurrencyCode>
@@ -118,6 +120,7 @@
       <Work>PT18H0M0S</Work>
       <Milestone>0</Milestone>
       <Summary>0</Summary>
+      <Cost>9000</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-10-19T08:00:00</ConstraintDate>
     </Task>
@@ -135,6 +138,7 @@
       <Work>PT20H0M0S</Work>
       <Milestone>0</Milestone>
       <Summary>0</Summary>
+      <Cost>10000</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-10-23T08:00:00</ConstraintDate>
       <PredecessorLink>
@@ -152,12 +156,13 @@
       <IsNull>0</IsNull>
       <OutlineLevel>1</OutlineLevel>
       <Start>2026-12-09T08:00:00</Start>
-      <Finish>2026-12-11T17:00:00</Finish>
-      <Duration>PT24H0M0S</Duration>
+      <Finish>2026-12-18T17:00:00</Finish>
+      <Duration>PT64H0M0S</Duration>
       <DurationFormat>7</DurationFormat>
       <Work>PT12H0M0S</Work>
       <Milestone>0</Milestone>
       <Summary>0</Summary>
+      <Cost>6000</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-12-09T08:00:00</ConstraintDate>
       <PredecessorLink>
@@ -181,6 +186,7 @@
       <Work>PT16H0M0S</Work>
       <Milestone>0</Milestone>
       <Summary>0</Summary>
+      <Cost>8000</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-11-02T08:00:00</ConstraintDate>
       <PredecessorLink>
@@ -210,6 +216,7 @@
       <Work>PT14H0M0S</Work>
       <Milestone>0</Milestone>
       <Summary>0</Summary>
+      <Cost>7000</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-11-06T08:00:00</ConstraintDate>
       <PredecessorLink>
@@ -233,6 +240,7 @@
       <Work>PT26H0M0S</Work>
       <Milestone>0</Milestone>
       <Summary>0</Summary>
+      <Cost>13000</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-11-11T08:00:00</ConstraintDate>
       <PredecessorLink>
@@ -262,6 +270,7 @@
       <Work>PT16H0M0S</Work>
       <Milestone>0</Milestone>
       <Summary>0</Summary>
+      <Cost>8000</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-11-23T08:00:00</ConstraintDate>
       <PredecessorLink>
@@ -285,6 +294,7 @@
       <Work>PT8H0M0S</Work>
       <Milestone>0</Milestone>
       <Summary>0</Summary>
+      <Cost>4000</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-11-27T08:00:00</ConstraintDate>
       <PredecessorLink>
@@ -308,6 +318,7 @@
       <Work>PT14H0M0S</Work>
       <Milestone>0</Milestone>
       <Summary>0</Summary>
+      <Cost>7000</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-10-26T08:00:00</ConstraintDate>
       <PredecessorLink>
@@ -331,6 +342,7 @@
       <Work>PT22H0M0S</Work>
       <Milestone>0</Milestone>
       <Summary>0</Summary>
+      <Cost>11000</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-11-02T08:00:00</ConstraintDate>
       <PredecessorLink>
@@ -354,6 +366,7 @@
       <Work>PT26H0M0S</Work>
       <Milestone>0</Milestone>
       <Summary>0</Summary>
+      <Cost>13000</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-11-11T08:00:00</ConstraintDate>
       <PredecessorLink>
@@ -377,6 +390,7 @@
       <Work>PT13H0M0S</Work>
       <Milestone>0</Milestone>
       <Summary>0</Summary>
+      <Cost>6500</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-11-25T08:00:00</ConstraintDate>
       <PredecessorLink>
@@ -400,6 +414,7 @@
       <Work>PT19H0M0S</Work>
       <Milestone>0</Milestone>
       <Summary>0</Summary>
+      <Cost>9500</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-10-23T08:00:00</ConstraintDate>
       <PredecessorLink>
@@ -423,6 +438,7 @@
       <Work>PT14H0M0S</Work>
       <Milestone>0</Milestone>
       <Summary>0</Summary>
+      <Cost>7000</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-10-29T08:00:00</ConstraintDate>
       <PredecessorLink>
@@ -446,6 +462,7 @@
       <Work>PT25H0M0S</Work>
       <Milestone>0</Milestone>
       <Summary>0</Summary>
+      <Cost>12500</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-11-23T08:00:00</ConstraintDate>
       <PredecessorLink>
@@ -463,12 +480,13 @@
       <IsNull>0</IsNull>
       <OutlineLevel>1</OutlineLevel>
       <Start>2026-12-03T08:00:00</Start>
-      <Finish>2026-12-11T17:00:00</Finish>
-      <Duration>PT56H0M0S</Duration>
+      <Finish>2026-12-18T17:00:00</Finish>
+      <Duration>PT96H0M0S</Duration>
       <DurationFormat>7</DurationFormat>
       <Work>PT17H0M0S</Work>
       <Milestone>0</Milestone>
       <Summary>0</Summary>
+      <Cost>8500</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-12-03T08:00:00</ConstraintDate>
       <PredecessorLink>
@@ -504,6 +522,7 @@
       <Work>PT0H0M0S</Work>
       <Milestone>1</Milestone>
       <Summary>0</Summary>
+      <Cost>0</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-10-22T17:00:00</ConstraintDate>
       <PredecessorLink>
@@ -527,6 +546,7 @@
       <Work>PT0H0M0S</Work>
       <Milestone>1</Milestone>
       <Summary>0</Summary>
+      <Cost>0</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-10-30T17:00:00</ConstraintDate>
       <PredecessorLink>
@@ -562,6 +582,7 @@
       <Work>PT0H0M0S</Work>
       <Milestone>1</Milestone>
       <Summary>0</Summary>
+      <Cost>0</Cost>
       <ConstraintType>4</ConstraintType>
       <ConstraintDate>2026-12-02T17:00:00</ConstraintDate>
       <PredecessorLink>
@@ -586,19 +607,20 @@
     <Task>
       <UID>20</UID>
       <ID>20</ID>
-      <Name>КТ4 · Приёмка и защита</Name>
+      <Name>КТ4 · Готовность к защите</Name>
       <Type>1</Type>
       <IsNull>0</IsNull>
       <OutlineLevel>1</OutlineLevel>
-      <Start>2026-12-11T17:00:00</Start>
-      <Finish>2026-12-11T17:00:00</Finish>
+      <Start>2026-12-18T17:00:00</Start>
+      <Finish>2026-12-18T17:00:00</Finish>
       <Duration>PT0H0M0S</Duration>
       <DurationFormat>7</DurationFormat>
       <Work>PT0H0M0S</Work>
       <Milestone>1</Milestone>
       <Summary>0</Summary>
+      <Cost>0</Cost>
       <ConstraintType>4</ConstraintType>
-      <ConstraintDate>2026-12-11T17:00:00</ConstraintDate>
+      <ConstraintDate>2026-12-18T17:00:00</ConstraintDate>
       <PredecessorLink>
         <PredecessorUID>3</PredecessorUID>
         <Type>1</Type>
@@ -622,6 +644,7 @@
       <MaxUnits>1</MaxUnits>
       <StandardRate>500</StandardRate>
       <StandardRateFormat>2</StandardRateFormat>
+      <Cost>25000</Cost>
       <CalendarUID>1</CalendarUID>
     </Resource>
     <Resource>
@@ -632,6 +655,7 @@
       <MaxUnits>1</MaxUnits>
       <StandardRate>500</StandardRate>
       <StandardRateFormat>2</StandardRateFormat>
+      <Cost>40000</Cost>
       <CalendarUID>1</CalendarUID>
     </Resource>
     <Resource>
@@ -642,6 +666,7 @@
       <MaxUnits>1</MaxUnits>
       <StandardRate>500</StandardRate>
       <StandardRateFormat>2</StandardRateFormat>
+      <Cost>37500</Cost>
       <CalendarUID>1</CalendarUID>
     </Resource>
     <Resource>
@@ -652,6 +677,7 @@
       <MaxUnits>1</MaxUnits>
       <StandardRate>500</StandardRate>
       <StandardRateFormat>2</StandardRateFormat>
+      <Cost>37500</Cost>
       <CalendarUID>1</CalendarUID>
     </Resource>
   </Resources>
@@ -660,6 +686,7 @@
       <UID>1</UID>
       <TaskUID>1</TaskUID>
       <ResourceUID>1</ResourceUID>
+      <Cost>9000</Cost>
       <Finish>2026-10-22T17:00:00</Finish>
       <Start>2026-10-19T08:00:00</Start>
       <Units>0.5625</Units>
@@ -669,6 +696,7 @@
       <UID>2</UID>
       <TaskUID>2</TaskUID>
       <ResourceUID>1</ResourceUID>
+      <Cost>10000</Cost>
       <Finish>2026-10-29T17:00:00</Finish>
       <Start>2026-10-23T08:00:00</Start>
       <Units>0.5</Units>
@@ -678,15 +706,17 @@
       <UID>3</UID>
       <TaskUID>3</TaskUID>
       <ResourceUID>1</ResourceUID>
-      <Finish>2026-12-11T17:00:00</Finish>
+      <Cost>6000</Cost>
+      <Finish>2026-12-18T17:00:00</Finish>
       <Start>2026-12-09T08:00:00</Start>
-      <Units>0.5</Units>
+      <Units>0.1875</Units>
       <Work>PT12H0M0S</Work>
     </Assignment>
     <Assignment>
       <UID>4</UID>
       <TaskUID>4</TaskUID>
       <ResourceUID>2</ResourceUID>
+      <Cost>8000</Cost>
       <Finish>2026-11-05T17:00:00</Finish>
       <Start>2026-11-02T08:00:00</Start>
       <Units>0.5</Units>
@@ -696,6 +726,7 @@
       <UID>5</UID>
       <TaskUID>5</TaskUID>
       <ResourceUID>2</ResourceUID>
+      <Cost>7000</Cost>
       <Finish>2026-11-10T17:00:00</Finish>
       <Start>2026-11-06T08:00:00</Start>
       <Units>0.58333333</Units>
@@ -705,6 +736,7 @@
       <UID>6</UID>
       <TaskUID>6</TaskUID>
       <ResourceUID>2</ResourceUID>
+      <Cost>13000</Cost>
       <Finish>2026-11-20T17:00:00</Finish>
       <Start>2026-11-11T08:00:00</Start>
       <Units>0.40625</Units>
@@ -714,6 +746,7 @@
       <UID>7</UID>
       <TaskUID>7</TaskUID>
       <ResourceUID>2</ResourceUID>
+      <Cost>8000</Cost>
       <Finish>2026-11-26T17:00:00</Finish>
       <Start>2026-11-23T08:00:00</Start>
       <Units>0.5</Units>
@@ -723,6 +756,7 @@
       <UID>8</UID>
       <TaskUID>8</TaskUID>
       <ResourceUID>2</ResourceUID>
+      <Cost>4000</Cost>
       <Finish>2026-12-01T17:00:00</Finish>
       <Start>2026-11-27T08:00:00</Start>
       <Units>0.33333333</Units>
@@ -732,6 +766,7 @@
       <UID>9</UID>
       <TaskUID>9</TaskUID>
       <ResourceUID>3</ResourceUID>
+      <Cost>7000</Cost>
       <Finish>2026-10-30T17:00:00</Finish>
       <Start>2026-10-26T08:00:00</Start>
       <Units>0.35</Units>
@@ -741,6 +776,7 @@
       <UID>10</UID>
       <TaskUID>10</TaskUID>
       <ResourceUID>3</ResourceUID>
+      <Cost>11000</Cost>
       <Finish>2026-11-10T17:00:00</Finish>
       <Start>2026-11-02T08:00:00</Start>
       <Units>0.39285714</Units>
@@ -750,6 +786,7 @@
       <UID>11</UID>
       <TaskUID>11</TaskUID>
       <ResourceUID>3</ResourceUID>
+      <Cost>13000</Cost>
       <Finish>2026-11-24T17:00:00</Finish>
       <Start>2026-11-11T08:00:00</Start>
       <Units>0.325</Units>
@@ -759,6 +796,7 @@
       <UID>12</UID>
       <TaskUID>12</TaskUID>
       <ResourceUID>3</ResourceUID>
+      <Cost>6500</Cost>
       <Finish>2026-12-02T17:00:00</Finish>
       <Start>2026-11-25T08:00:00</Start>
       <Units>0.27083333</Units>
@@ -768,6 +806,7 @@
       <UID>13</UID>
       <TaskUID>13</TaskUID>
       <ResourceUID>4</ResourceUID>
+      <Cost>9500</Cost>
       <Finish>2026-10-28T17:00:00</Finish>
       <Start>2026-10-23T08:00:00</Start>
       <Units>0.59375</Units>
@@ -777,6 +816,7 @@
       <UID>14</UID>
       <TaskUID>14</TaskUID>
       <ResourceUID>4</ResourceUID>
+      <Cost>7000</Cost>
       <Finish>2026-10-30T17:00:00</Finish>
       <Start>2026-10-29T08:00:00</Start>
       <Units>0.875</Units>
@@ -786,6 +826,7 @@
       <UID>15</UID>
       <TaskUID>15</TaskUID>
       <ResourceUID>4</ResourceUID>
+      <Cost>12500</Cost>
       <Finish>2026-12-02T17:00:00</Finish>
       <Start>2026-11-23T08:00:00</Start>
       <Units>0.390625</Units>
@@ -795,9 +836,10 @@
       <UID>16</UID>
       <TaskUID>16</TaskUID>
       <ResourceUID>4</ResourceUID>
-      <Finish>2026-12-11T17:00:00</Finish>
+      <Cost>8500</Cost>
+      <Finish>2026-12-18T17:00:00</Finish>
       <Start>2026-12-03T08:00:00</Start>
-      <Units>0.30357143</Units>
+      <Units>0.17708333</Units>
       <Work>PT17H0M0S</Work>
     </Assignment>
   </Assignments>
