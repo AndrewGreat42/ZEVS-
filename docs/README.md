@@ -1,16 +1,22 @@
 # Документация ZEVS Hotel CRM
 
-Начните с [карты курсовой](management/coursework.md) и [списка готовности к защите](management/readiness-checklist.md).
+[Курсовая работа по контрольным точкам](management/coursework.md) · [Презентация](management/ZEVS-defense.pptx) · [Итоговый отчёт](management/ZEVS-report.docx)
 
-## Техническая часть
+## Проект
 
-- [Техническое задание, UML, инструкции и испытания в Word](management/ZEVS-Техническая-документация.docx)
-- [Функциональные требования и качество](requirements/requirements.md) · [Бизнес-правила](requirements/business-rules.md)
-- [Архитектура](design/architecture.md) · [ER-схема](design/database.md) · [API](design/api.md) · [Интерфейс](design/frontend.md)
+- [Паспорт проекта](management/ZEVS-passport.docx) и [краткое описание](management/passport.md)
+- [Смета по форме v12](management/ZEVS-estimate.xlsm), [расчёт по задачам](management/ZEVS-budget.xlsx), [квартальный план](management/ZEVS-funding.xlsx) и [методика расчёта](management/budget.md)
+- [План Microsoft Project](management/ZEVS-Project.xml), [диаграмма Ганта](management/ZEVS-Gantt.pdf) и [контрольные точки](management/plan.md)
+- [Команда](management/roles.md) · [Ветки](management/branches.md) · [Задачи](management/backlog.md) · [Учёт времени](management/time-tracking.md) · [Риски](management/risks.md)
 
-## Управление проектом
+## Устройство системы
 
-- [Команда](management/roles.md) · [Паспорт](management/passport.md) · [План-график](management/plan.md) · [Смета](management/budget.md) · [Риски](management/risks.md)
-- [Ветки](management/branches.md) · [Проект PR](management/PR-docs.md) · [Задачи](management/backlog.md) · [Фактическое время](management/time-tracking.md)
-- [Доска, требования и проверки](management/ZEVS.xlsx) · [Формы опытной эксплуатации и ПСИ](management/ZEVS-acceptance.docx)
-- [Показ системы](management/defense.md) · [Слайды](management/ZEVS-defense.pptx) · [Выступление](management/ZEVS-speech.docx) · [Итоговый отчёт](management/ZEVS-report.docx)
+- [Техническое задание, диаграммы UML и руководства](management/ZEVS-Техническая-документация.docx)
+- [Функциональные требования](requirements/requirements.md) · [Бизнес-правила](requirements/business-rules.md)
+- [Архитектура](design/architecture.md) · [Схема БД](design/database.md) · [API](design/api.md) · [Интерфейс](design/frontend.md)
+
+## Испытания
+
+- [Сценарий бронирования из двух сеансов](management/defense.md)
+- [Доска задач, матрица требований и журнал испытаний](management/ZEVS.xlsx)
+- [Журнал опытной эксплуатации и протокол приёмки](management/ZEVS-acceptance.docx)
