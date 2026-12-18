@@ -1,59 +1,25 @@
 # ZEVS Hotel CRM
 
-Курсовая работа группы 4371 по дисциплине «Управление ИТ-проектами». Система для одной гостиницы помогает сотрудникам найти свободный номер, оформить бронь, заселить гостя и провести выезд. PostgreSQL отклоняет вторую бронь на тот же номер, если даты проживания пересекаются.
+CRM для одной гостиницы. Сотрудник стойки ведёт карточки гостей, оформляет брони, заезд и выезд. Администратор также управляет номерами и тарифами.
 
-[Документация](docs/README.md) · [Материалы курсовой работы](docs/management/coursework.md) · [Сценарий бронирования](docs/management/defense.md)
+[Документация и материалы курсовой](docs/README.md) · [API](docs/design/api.md) · [Схема базы данных](docs/design/database.md)
 
-## Команда
+## Команда · группа 4371
 
-| Направление | Ответственный | Ветка |
+| Участник | Ответственность | Задачи |
 |---|---|---|
-| Документация и Git | Андрей Великий | `team/docs-git` |
-| Сервер и API | Илья Смирнов | `team/backend` |
-| Интерфейс | Элина Жамбалдоржиева | `team/frontend` |
-| База данных и тесты | Илья Ежов | `team/database-tests` (локальная) |
+| Андрей Великий | Документация и Git | T-01–T-03 |
+| Илья Смирнов | Сервер и API | T-04–T-08 |
+| Элина Жамбалдоржиева | Интерфейс | T-09–T-12 |
+| Илья Ежов | База данных и тестирование | T-13–T-16 |
 
-[План](docs/management/plan.md) · [Смета](docs/management/budget.md) · [Доска и испытания](docs/management/ZEVS.xlsx) · [Учёт времени](docs/management/time-tracking.md) · [Правила работы с Git](CONTRIBUTING.md)
+## Запуск каркаса
 
-## Архитектура и состояние проекта
+В ветке `team/docs-git` доступны клиент React, проверка связи со Spring Boot и миграции PostgreSQL 17. Для запуска нужны JDK 21, Maven, Node.js 20+ и Docker Compose.
 
-Интерфейс на React обращается к [REST API](docs/design/api.md) на Java 21 и Spring Boot 3. Схему PostgreSQL 17 обновляют миграции Flyway.
+1. В корне проекта запустите БД командой `docker compose up -d --wait db`.
+2. В каталоге `backend` выполните `mvn spring-boot:run`.
+3. В другом терминале в каталоге `frontend` выполните `npm install`, затем `npm run dev`.
+4. Откройте [интерфейс](http://localhost:5173/). При доступном [сервере](http://localhost:8080/api/health) появится «API подключён».
 
-Ветка `team/docs-git` содержит документы, каркас приложения и миграции V1 и V2. [Состав веток](docs/management/branches.md) указан отдельно. Инструкция ниже относится к сборке с `DeskController`, `DemoEmployees`, авторизацией через Spring Security и клиентом с `frontend/src/api.js` и `frontend/package-lock.json`.
-
-## Общий учебный стенд
-
-[Руководство администратора](docs/management/ZEVS-Техническая-документация.docx), раздел 03, содержит порядок развёртывания. На стенде используют единый HTTPS-адрес. Веб-сервер раздаёт `frontend/dist`, передаёт `/api/*` в Spring Boot и возвращает `index.html` для клиентских маршрутов. Посторонним доступ к БД закрыт. Учебные данные вымышленные.
-
-Перейдите на `/login`. До входа `GET /api/v1/auth/me` возвращает 401. После входа проверьте, что в меню нет отметки «Деморежим», а данные одного сотрудника видны другому после обновления страницы.
-
-## Запуск после объединения исходников
-
-Требуются JDK 21, Maven, Node.js 20+, Docker Compose и Bash. В первом терминале из корня подготовьте отдельную учебную БД. При использовании существующего тома укажите его действующий пароль. Не храните секреты в Git.
-
-```bash
-read -rsp 'Пароль учебной БД ' POSTGRES_PASSWORD
-printf '\n'
-export POSTGRES_PASSWORD
-export DB_PASSWORD="$POSTGRES_PASSWORD"
-export DB_USER=hotelcrm
-export DB_URL=jdbc:postgresql://localhost:5433/hotelcrm
-docker compose up -d --wait db
-read -rsp 'Пароль demo-admin ' ZEVS_DEMO_ADMIN_PASSWORD
-printf '\n'
-read -rsp 'Пароль demo-desk ' ZEVS_DEMO_DESK_PASSWORD
-printf '\n'
-export ZEVS_DEMO_ADMIN_PASSWORD ZEVS_DEMO_DESK_PASSWORD
-cd backend
-SPRING_PROFILES_ACTIVE=demo mvn spring-boot:run
-```
-
-Задайте разные пароли сотрудников длиной 12–70 символов ASCII. В этой конфигурации профиль `demo` создаёт или обновляет учебные записи через `DemoEmployees`. Проверка сервера доступна по `http://localhost:8080/api/health`. Во втором терминале из корня выполните команды для клиента.
-
-```bash
-cd frontend
-npm ci
-npm run dev
-```
-
-Откройте `http://localhost:5173/login` либо путь `/login` по адресу, который выдал Vite. Цель прокси по умолчанию — `http://localhost:8080`. Для другого сервера задайте `ZEVS_API_TARGET` перед запуском Vite. Автономный режим `npm run demo` предназначен только для знакомства с интерфейсом. Приёмочные испытания выполняют на общей версии с API и PostgreSQL.
+Вход сотрудников и бронирование требуют сборки с `DeskController` и клиентом `frontend/src/api.js`. Порядок развёртывания приведён в разделе 03 [технической документации](docs/management/ZEVS-Техническая-документация.docx).

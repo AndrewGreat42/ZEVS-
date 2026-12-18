@@ -1,22 +1,17 @@
-# Документация ZEVS Hotel CRM
+# ZEVS Hotel CRM · документация
 
-[Курсовая работа по контрольным точкам](management/coursework.md) · [Презентация](management/ZEVS-defense.pptx) · [Итоговый отчёт](management/ZEVS-report.docx)
+Курсовая работа по дисциплине «Управление ИТ-проектами», группа 4371. Преподаватель — Ерошкин Александр Владимирович.
 
-## Проект
+| Этап | Материалы |
+|---|---|
+| КТ1. Тема и команда | [Состав команды](../README.md) · [Паспорт проекта](management/ZEVS-passport.docx) |
+| КТ2. Планирование | [План Microsoft Project](management/ZEVS-Project.xml) · [Диаграмма Ганта](management/ZEVS-Gantt.pdf) · [Задачи и учёт времени](management/ZEVS.xlsx) |
+| КТ2. Бюджет | [Смета v12](management/ZEVS-estimate.xlsm) · [Расчёт по задачам](management/ZEVS-budget.xlsx) · [Квартальное приложение к паспорту](management/ZEVS-funding.xlsx) |
+| КТ3. Разработка | [ТЗ, UML, руководства и сценарии испытаний](management/ZEVS-Техническая-документация.docx) · [API](design/api.md) · [Схема БД](design/database.md) |
+| КТ4. Приёмка | [Журнал опытной эксплуатации и протокол ПСИ](management/ZEVS-acceptance.docx) · [Проект итогового отчёта](management/ZEVS-report.docx) · [Презентация](management/ZEVS-defense.pptx) |
 
-- [Паспорт проекта](management/ZEVS-passport.docx) и [краткое описание](management/passport.md)
-- [Смета по форме v12](management/ZEVS-estimate.xlsm), [расчёт по задачам](management/ZEVS-budget.xlsx), [квартальный план](management/ZEVS-funding.xlsx) и [методика расчёта](management/budget.md)
-- [План Microsoft Project](management/ZEVS-Project.xml), [диаграмма Ганта](management/ZEVS-Gantt.pdf) и [контрольные точки](management/plan.md)
-- [Команда](management/roles.md) · [Ветки](management/branches.md) · [Задачи](management/backlog.md) · [Учёт времени](management/time-tracking.md) · [Риски](management/risks.md)
+**Плановые затраты** составляют 140 000 ₽ за 280 часов работы. С резервом 10% лимит равен 154 000 ₽. Фактическое время участники фиксируют в [журнале](../time/time-log.csv).
 
-## Устройство системы
+В `ZEVS.xlsx` на листе «Испытания» записаны результаты 23 сценариев от 17.12.2026 для рабочей копии `work` с миграцией V2. Приёмка общей сборки ещё не проводилась. Для неё предусмотрен лист «ПСИ».
 
-- [Техническое задание, диаграммы UML и руководства](management/ZEVS-Техническая-документация.docx)
-- [Функциональные требования](requirements/requirements.md) · [Бизнес-правила](requirements/business-rules.md)
-- [Архитектура](design/architecture.md) · [Схема БД](design/database.md) · [API](design/api.md) · [Интерфейс](design/frontend.md)
-
-## Испытания
-
-- [Сценарий бронирования из двух сеансов](management/defense.md)
-- [Доска задач, матрица требований и журнал испытаний](management/ZEVS.xlsx)
-- [Журнал опытной эксплуатации и протокол приёмки](management/ZEVS-acceptance.docx)
+Паспорт и смета оформлены по шаблонам курса. Связь требований со сценариями проверок построена по [примеру movie-service](https://github.com/extaezy/movie-service/tree/7780fd46f2fb370d46860bdd56248ee1cbb896c0/docs).

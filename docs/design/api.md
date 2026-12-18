@@ -1,102 +1,53 @@
-# API-контракт v1
+# API гостиничной CRM
 
-Базовый префикс — `/api/v1`. Рабочий вариант использует JSON для данных и поля формы для входа.
+`GET /api/health` проверяет доступность сервера. Каркас возвращает `200 OK` и `{"status":"UP","service":"ZEVS Hotel CRM"}`.
 
-## Проверка состояния сервера
+Ниже описан контракт сборки с `DeskController`. Все пути в таблице начинаются с `/api/v1`. Даты передаются в формате `YYYY-MM-DD`.
 
-```http
-GET /api/health
-200 OK
-{"status":"UP","service":"ZEVS Hotel CRM"}
+```mermaid
+flowchart LR
+  UI[React] -->|HTTP| Auth[Spring Security]
+  Auth --> API[DeskController]
+  API -->|Spring JDBC| DB[(PostgreSQL 17)]
+  Flyway -->|V1 и V2| DB
 ```
 
-## Авторизация
+## Доступ и операции
 
-```http
-GET  /api/v1/auth/csrf
-POST /api/v1/auth/login
-POST /api/v1/auth/logout
-GET  /api/v1/auth/me
-```
+Для входа передайте `username` и `password` в формате `application/x-www-form-urlencoded`. Для остальных данных используется JSON. Клиент сохраняет cookie сеанса. Перед каждым POST или PUT, включая вход и выход, клиент запрашивает `GET /api/v1/auth/csrf` и отправляет `token` в заголовке с именем из `headerName`.
 
-Вход принимает поля `username` и `password` в формате `application/x-www-form-urlencoded`.
-При успехе возвращает `204` и устанавливает cookie сессии. При неверном пароле возвращает `401`.
-Для запросов с изменениями, включая вход и выход, сначала получите `token` и `headerName` через `GET /api/v1/auth/csrf` и передайте токен в указанном заголовке. После входа и выхода получите свежий токен.
+| Раздел | Методы и пути | Параметры и права |
+|---|---|---|
+| Сеанс | `POST /auth/login`, `GET /auth/me`, `POST /auth/logout` | Вход и выход возвращают 204. Неверный пароль — 401 |
+| Номера | `GET /rooms`, `GET /rooms/{id}`, `GET /rooms/available` | Фильтр `category`. Для доступности нужны `checkIn` и `checkOut` |
+| Изменение номера | `POST /rooms`, `PUT /rooms/{id}` | Только `ADMIN`. Поля `number`, `category`, `capacity`, `pricePerNight` и необязательное `active` |
+| Гости | `GET /guests`, `GET /guests/{id}`, `POST /guests`, `PUT /guests/{id}` | Поиск по имени или телефону через `query`. Обязательны `fullName` и `phone`, поле `email` необязательно |
+| Бронирования | `GET /bookings`, `GET /bookings/{id}`, `POST /bookings`, `PUT /bookings/{id}` | Фильтры `status`, `checkIn`, `checkOut`. В выборку попадают брони, пересекающие период |
+| Статус | `POST /bookings/{id}/{action}` | Действия `confirm`, `cancel`, `check-in` и `check-out`. Успех — 204 |
+| Сводка | `GET /dashboard?date=2027-01-10` | `activeRooms`, `occupiedRooms`, `arrivals` и `departures` за указанную дату |
 
-## Номерной фонд
+## Создание и перенос брони
 
-```http
-GET  /api/v1/rooms?category=STANDARD
-GET  /api/v1/rooms/{id}
-POST /api/v1/rooms                     # ADMIN
-PUT  /api/v1/rooms/{id}                # ADMIN
-GET  /api/v1/rooms/available?checkIn=2026-11-10&checkOut=2026-11-13
-```
-
-При создании и редактировании передайте `number`, `category`, `capacity`, `pricePerNight` и при необходимости `active`.
-Проверка доступности исключает неактивные номера и пересечения с любыми бронями, кроме отменённых. Дата выезда не входит в период проживания.
-
-## Гости
-
-```http
-GET  /api/v1/guests?query=Иванов
-GET  /api/v1/guests/{id}
-POST /api/v1/guests
-PUT  /api/v1/guests/{id}
-```
-
-В карточке обязательны `fullName` и `phone`. Поле `email` необязательно. Поиск выполняется по фрагменту ФИО либо телефона.
-
-## Брони
-
-```http
-GET  /api/v1/bookings?status=CONFIRMED&checkIn=2026-11-10&checkOut=2026-11-20
-GET  /api/v1/bookings/{id}
-POST /api/v1/bookings
-PUT  /api/v1/bookings/{id}
-POST /api/v1/bookings/{id}/confirm
-POST /api/v1/bookings/{id}/cancel
-POST /api/v1/bookings/{id}/check-in
-POST /api/v1/bookings/{id}/check-out
-```
-
-Фильтр по датам возвращает брони, которые пересекаются с заданным периодом. Каждый параметр фильтра необязателен.
-Для переноса отправьте `roomId`, `checkIn` и `checkOut` в `PUT /api/v1/bookings/{id}`. Для того же номера сохраняется зафиксированный тариф, при смене номера применяется тариф нового номера. Гость и статус сохраняются. Перенос доступен до заселения.
-
-## Сводка
-
-```http
-GET /api/v1/dashboard?date=2026-11-15
-```
-
-`activeRooms` — размер активного номерного фонда. `occupiedRooms` — количество его номеров с неотменённой бронью на дату. `arrivals` и `departures` учитывают плановые заезды и выезды по датам неотменённых броней.
-
-### Создание брони через `POST /api/v1/bookings`
+`POST /api/v1/bookings`
 
 ```json
-{"roomId":1,"guestId":2,"checkIn":"2026-11-10","checkOut":"2026-11-13"}
+{"roomId":1,"guestId":2,"checkIn":"2027-01-10","checkOut":"2027-01-12"}
 ```
 
-При успехе сервер возвращает `201 Created` с полями `id`, `status` со значением `PENDING` и `totalAmount`. При пересечении дат возвращается `409 Conflict`.
+При цене 3 500 ₽ за ночь сервер вернёт `201 Created`, идентификатор, статус `PENDING` и сумму `totalAmount` 7 000 ₽. При [пересечении дат](database.md) сервер вернёт `409 Conflict` с кодом `ROOM_NOT_AVAILABLE`.
 
-### Коды и ошибки
+До заселения бронь можно перенести через `PUT /api/v1/bookings/{id}` с полями `roomId`, `checkIn` и `checkOut`. При смене номера применяется тариф нового номера. При изменении только дат сохраняется прежний тариф.
 
-- `200` — успешное чтение/изменение.
-- `201` — создано.
-- `204` — успешное действие без тела.
-- `400` — некорректные данные.
-- `401` — не вошёл в систему.
-- `403` — запрещённая ролью операция.
-- `404` — объект отсутствует.
-- `409` — конфликт броней или перехода статуса.
-- `500` — неожиданная ошибка.
-
-Пример ответа при конфликте дат
-
-```json
-{"code":"ROOM_NOT_AVAILABLE","message":"Номер уже забронирован на эти даты"}
+```mermaid
+stateDiagram-v2
+  [*] --> PENDING
+  PENDING --> CONFIRMED: confirm
+  PENDING --> CANCELLED: cancel
+  CONFIRMED --> CANCELLED: cancel
+  CONFIRMED --> CHECKED_IN: check-in
+  CHECKED_IN --> CHECKED_OUT: check-out
+  CANCELLED --> [*]
+  CHECKED_OUT --> [*]
 ```
 
-Для учебных проверок используются синтетические данные.
-
-POST для смены статуса возвращает 204 при успехе. При неизвестном объекте возвращается 404, при запрещённом переходе — 409. Поле `code` зависит от вида ошибки. При ошибках входа или доступа тело может отсутствовать. Индикатор `UP` подтверждает работу обработчика, доступ к данным проверяют отдельно после входа.
+Недопустимые даты дают 400, отсутствие сеанса — 401, недостаточные права — 403, неизвестная запись — 404, запрещённая смена статуса — 409.
