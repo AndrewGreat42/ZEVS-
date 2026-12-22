@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
@@ -25,4 +26,13 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findByStatus(BookingStatus status);
 
     long countByStatus(BookingStatus status);
+
+    @Query("select b from Booking b join fetch b.room join fetch b.guest where b.id = :id")
+    Optional<Booking> findByIdWithDetails(@Param("id") Long id);
+
+    @Query("select b from Booking b join fetch b.room join fetch b.guest order by b.id")
+    List<Booking> findAllWithDetails();
+
+    @Query("select b from Booking b join fetch b.room join fetch b.guest where b.status = :status order by b.id")
+    List<Booking> findByStatusWithDetails(@Param("status") BookingStatus status);
 }

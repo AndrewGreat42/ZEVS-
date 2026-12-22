@@ -2,6 +2,7 @@ package com.zevs.hotelcrm.service;
 
 import com.zevs.hotelcrm.domain.*;
 import com.zevs.hotelcrm.dto.BookingRequest;
+import com.zevs.hotelcrm.dto.BookingResponse;
 import com.zevs.hotelcrm.dto.SummaryResponse;
 import com.zevs.hotelcrm.repository.*;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -12,11 +13,14 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
 public class BookingService {
+
+    private static final ZoneId MOSCOW = ZoneId.of("Europe/Moscow");
 
     private final BookingRepository bookingRepository;
     private final RoomRepository roomRepository;
@@ -33,17 +37,26 @@ public class BookingService {
         this.employeeRepository = employeeRepository;
     }
 
-    public List<Booking> findAll(BookingStatus status) {
-        return status == null ? bookingRepository.findAll() : bookingRepository.findByStatus(status);
+    @Transactional(readOnly = true)
+    public List<BookingResponse> findAll(BookingStatus status) {
+        List<Booking> bookings = status == null
+                ? bookingRepository.findAllWithDetails()
+                : bookingRepository.findByStatusWithDetails(status);
+        return bookings.stream().map(BookingResponse::from).toList();
     }
 
-    public Booking findById(Long id) {
-        return bookingRepository.findById(id)
+    @Transactional(readOnly = true)
+    public BookingResponse findById(Long id) {
+        return BookingResponse.from(findEntityById(id));
+    }
+
+    private Booking findEntityById(Long id) {
+        return bookingRepository.findByIdWithDetails(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found"));
     }
 
     @Transactional
-    public Booking create(BookingRequest request, String username) {
+    public BookingResponse create(BookingRequest request, String username) {
         if (!request.checkOut().isAfter(request.checkIn())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "checkOut must be after checkIn");
         }
@@ -73,52 +86,64 @@ public class BookingService {
         booking.setTotalAmount(total);
 
         try {
-            return bookingRepository.saveAndFlush(booking);
+            Booking saved = bookingRepository.saveAndFlush(booking);
+            return BookingResponse.from(findEntityById(saved.getId()));
         } catch (DataIntegrityViolationException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Room is already booked for these dates");
         }
     }
 
     @Transactional
-    public Booking confirm(Long id) {
-        Booking booking = findById(id);
+    public BookingResponse confirm(Long id) {
+        Booking booking = findEntityById(id);
         if (booking.getStatus() != BookingStatus.PENDING) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only PENDING booking can be confirmed");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only PENDING booking can be confirmed");
         }
         booking.setStatus(BookingStatus.CONFIRMED);
-        return bookingRepository.save(booking);
+        bookingRepository.save(booking);
+        return BookingResponse.from(booking);
     }
 
     @Transactional
-    public Booking cancel(Long id) {
-        Booking booking = findById(id);
-        if (booking.getStatus() == BookingStatus.CHECKED_OUT) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot cancel checked-out booking");
+    public BookingResponse cancel(Long id) {
+        Booking booking = findEntityById(id);
+        if (booking.getStatus() != BookingStatus.PENDING && booking.getStatus() != BookingStatus.CONFIRMED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Cannot cancel booking in status " + booking.getStatus());
         }
         booking.setStatus(BookingStatus.CANCELLED);
-        return bookingRepository.save(booking);
+        bookingRepository.save(booking);
+        return BookingResponse.from(booking);
     }
 
     @Transactional
-    public Booking checkIn(Long id) {
-        Booking booking = findById(id);
+    public BookingResponse checkIn(Long id) {
+        Booking booking = findEntityById(id);
         if (booking.getStatus() != BookingStatus.CONFIRMED) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only CONFIRMED booking can be checked in");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only CONFIRMED booking can be checked in");
+        }
+        LocalDate today = LocalDate.now(MOSCOW);
+        if (today.isBefore(booking.getCheckIn()) || !today.isBefore(booking.getCheckOut())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Check-in is allowed only within booking dates");
         }
         booking.setStatus(BookingStatus.CHECKED_IN);
-        return bookingRepository.save(booking);
+        bookingRepository.save(booking);
+        return BookingResponse.from(booking);
     }
 
     @Transactional
-    public Booking checkOut(Long id) {
-        Booking booking = findById(id);
+    public BookingResponse checkOut(Long id) {
+        Booking booking = findEntityById(id);
         if (booking.getStatus() != BookingStatus.CHECKED_IN) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only CHECKED_IN booking can be checked out");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only CHECKED_IN booking can be checked out");
         }
         booking.setStatus(BookingStatus.CHECKED_OUT);
-        return bookingRepository.save(booking);
+        bookingRepository.save(booking);
+        return BookingResponse.from(booking);
     }
 
+    @Transactional(readOnly = true)
     public List<Room> findAvailableRooms(LocalDate checkIn, LocalDate checkOut) {
         if (!checkOut.isAfter(checkIn)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "checkOut must be after checkIn");
@@ -128,6 +153,7 @@ public class BookingService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public SummaryResponse summary() {
         return new SummaryResponse(
                 bookingRepository.countByStatus(BookingStatus.PENDING),

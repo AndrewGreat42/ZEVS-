@@ -26,38 +26,38 @@ public class BookingController {
 
     @GetMapping
     public List<BookingResponse> list(@RequestParam(required = false) BookingStatus status) {
-        return bookingService.findAll(status).stream().map(BookingResponse::from).toList();
+        return bookingService.findAll(status);
     }
 
     @GetMapping("/{id}")
     public BookingResponse get(@PathVariable Long id) {
-        return BookingResponse.from(bookingService.findById(id));
+        return bookingService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public BookingResponse create(@Valid @RequestBody BookingRequest request, Authentication auth) {
-        return BookingResponse.from(bookingService.create(request, auth != null ? auth.getName() : null));
+        return bookingService.create(request, auth != null ? auth.getName() : null);
     }
 
     @PostMapping("/{id}/confirm")
     public BookingResponse confirm(@PathVariable Long id) {
-        return BookingResponse.from(bookingService.confirm(id));
+        return bookingService.confirm(id);
     }
 
     @PostMapping("/{id}/cancel")
     public BookingResponse cancel(@PathVariable Long id) {
-        return BookingResponse.from(bookingService.cancel(id));
+        return bookingService.cancel(id);
     }
 
     @PostMapping("/{id}/check-in")
     public BookingResponse checkIn(@PathVariable Long id) {
-        return BookingResponse.from(bookingService.checkIn(id));
+        return bookingService.checkIn(id);
     }
 
     @PostMapping("/{id}/check-out")
     public BookingResponse checkOut(@PathVariable Long id) {
-        return BookingResponse.from(bookingService.checkOut(id));
+        return bookingService.checkOut(id);
     }
 
     @GetMapping("/availability")
