@@ -1,10 +1,15 @@
 import { useState, useRef, useEffect } from "react";
+import { useFormChanges, useUnsaved } from "./Unsaved";
 import { api } from "./api";
+import PhoneField from "./PhoneField";
 import { initials } from "./lib";
 
-export default function Profile({ user, close, done }) {
+export default function Profile({ user, close, done, expire }) {
   const dialog = useRef(null);
   const [photo, setPhoto] = useState(user.avatar || "");
+  const [changed, setChanged] = useState(false);
+  const form = useFormChanges(setChanged);
+  const { requestClose, confirmation } = useUnsaved(changed || photo !== (user.avatar || ""));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -30,7 +35,7 @@ export default function Profile({ user, close, done }) {
       const canvas = document.createElement("canvas");
       canvas.width = canvas.height = 256;
       const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#cbbfff";
+      ctx.fillStyle = "#D2CEC7";
       ctx.fillRect(0, 0, 256, 256);
       const w = img.naturalWidth,
         h = img.naturalHeight,
@@ -52,6 +57,7 @@ export default function Profile({ user, close, done }) {
     try {
       done(await api("/auth/me", { ...values, avatar: photo }, "PUT"));
     } catch (err) {
+      if (err.status === 401) return expire();
       setError(err.message);
       setBusy(false);
     }
@@ -62,7 +68,10 @@ export default function Profile({ user, close, done }) {
       aria-label="Мой профиль"
       onCancel={(e) => {
         e.preventDefault();
-        if (!busy) close();
+        if (!busy) requestClose(close);
+      }}
+      onClick={(e) => {
+        if (!busy && e.target === dialog.current) requestClose(close);
       }}
     >
       <div className="editor">
@@ -70,7 +79,7 @@ export default function Profile({ user, close, done }) {
           <h2>Мой профиль</h2>
           <small>{user.username}</small>
         </div>
-        <form onSubmit={save}>
+        <form ref={form} onSubmit={save}>
           <div className="row">
             <i className="portrait big-avatar">
               {photo ? <img alt="Фото профиля" src={photo} /> : initials(user.displayName || user.username)}
@@ -89,18 +98,15 @@ export default function Profile({ user, close, done }) {
             </div>
           </div>
           <label>
-            Имя и фамилия
+            ФИО
             <input
               name="displayName"
               defaultValue={user.displayName}
-              placeholder={user.username}
+              placeholder="Фамилия, имя, отчество"
               maxLength={100}
             />
           </label>
-          <label>
-            Телефон
-            <input name="phone" type="tel" defaultValue={user.phone} maxLength={40} />
-          </label>
+          <PhoneField initial={user.phone} />
           <label>
             Электронная почта
             <input name="email" type="email" defaultValue={user.email} maxLength={160} />
@@ -111,7 +117,7 @@ export default function Profile({ user, close, done }) {
             </p>
           )}
           <div className="pair">
-            <button type="button" disabled={busy} onClick={close}>
+            <button type="button" disabled={busy} onClick={() => requestClose(close)}>
               Отмена
             </button>
             <button disabled={busy} className="primary">
@@ -119,6 +125,7 @@ export default function Profile({ user, close, done }) {
             </button>
           </div>
         </form>
+        {confirmation}
       </div>
     </dialog>
   );
