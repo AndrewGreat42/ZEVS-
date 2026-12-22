@@ -450,8 +450,7 @@ function Booking({ item, save, open, data, setStep }) {
 
   const today = useToday();
   const checked = item.status === "CHECKED_IN";
-  const wrongDate =
-    data.stayActions && action === "check-in" && (today < item.checkIn || today >= item.checkOut);
+  const wrongDate = action === "check-in" && (today < item.checkIn || today >= item.checkOut);
   const change = (key, message) => save(`/bookings/${item.id}/${key}`, {}, message);
   return (
     <div className="stack">
@@ -489,7 +488,13 @@ function Booking({ item, save, open, data, setStep }) {
           )}
         </div>
       )}
-      {wrongDate && <p>Заселение доступно в период проживания. Если даты изменились, перенесите бронь.</p>}
+      {wrongDate && (
+        <p role="status">
+          {today < item.checkIn
+            ? "Заселить гостя можно с " + displayDate(item.checkIn, true) + "."
+            : "Период проживания закончился."} Если даты изменились, перенесите бронь.
+        </p>
+      )}
       {action && !wrongDate && !(checked && data.stayActions) && (
         <button className="primary" onClick={() => change(action, states[target])}>
           {label}

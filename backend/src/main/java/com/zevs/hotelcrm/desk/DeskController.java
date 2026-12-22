@@ -270,7 +270,13 @@ class DeskController {
         int count = switch (action) {
             case "confirm" -> transition(id, "CONFIRMED", "PENDING", "PENDING");
             case "cancel" -> transition(id, "CANCELLED", "PENDING", "CONFIRMED");
-            case "check-in" -> transition(id, "CHECKED_IN", "CONFIRMED", "CONFIRMED");
+            case "check-in" -> {
+                LocalDate today = LocalDate.now(java.time.ZoneId.of("Europe/Moscow"));
+                yield db.update("""
+                    UPDATE bookings SET status = 'CHECKED_IN'
+                    WHERE id = ? AND status = 'CONFIRMED' AND check_in <= ? AND check_out > ?
+                    """, id, today, today);
+            }
             case "check-out" -> transition(id, "CHECKED_OUT", "CHECKED_IN", "CHECKED_IN");
             default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         };
@@ -278,6 +284,10 @@ class DeskController {
             if (Boolean.FALSE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM bookings WHERE id = ?)",
                     Boolean.class, id))) {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+            }
+            if ("check-in".equals(action)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Заселение возможно только по подтверждённой брони с даты заезда до дня выезда");
             }
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Переход из текущего статуса запрещён");
         }

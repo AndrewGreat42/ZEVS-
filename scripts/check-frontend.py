@@ -63,8 +63,12 @@ def check(page):
     print("OK  Доступность, даты, тариф и добавление гостя без потери данных")
 
     click(page, "Создать бронь")
-    page.clock.set_fixed_time("2090-02-10T10:00:00Z")
+    page.clock.set_fixed_time("2090-02-09T10:00:00Z")
     click(page, "Подтвердить")
+    expect(page.locator("dialog")).to_contain_text("Заселить гостя можно с 10 февраля 2090")
+    expect(page.get_by_role("button", name="Заселить", exact=True)).to_have_count(0)
+    page.clock.set_fixed_time("2090-02-10T10:00:00Z")
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
     click(page, "Заселить")
     expect(page.get_by_role("button", name="Перенести")).to_have_count(0)
     click(page, "Продлить проживание")

@@ -5,6 +5,7 @@ import json
 import os
 import secrets
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import HTTPCookieProcessor, Request, build_opener
@@ -101,11 +102,22 @@ def main():
         "/bookings?status=PENDING&checkIn=2027-01-12&checkOut=2027-01-13", 200))
 
     call(desk, booking_path + "/check-in", 409, {})
-    for action in ["confirm", "check-in", "check-out"]:
+    call(desk, booking_path + "/confirm", 204, {})
+    today = datetime.now(timezone(timedelta(hours=3))).date()
+    for offset in (1, -1):
+        start = today + timedelta(days=offset)
+        period = dict(roomId=room_id, checkIn=start.isoformat(), checkOut=(start + timedelta(days=1)).isoformat())
+        call(desk, booking_path, 200, period, method="PUT")
+        call(desk, booking_path + "/check-in", 409, {})
+        assert call(desk, booking_path, 200)["status"] == "CONFIRMED"
+
+    current = dict(roomId=room_id, checkIn=today.isoformat(), checkOut=(today + timedelta(days=1)).isoformat())
+    call(desk, booking_path, 200, current, method="PUT")
+    for action in ["check-in", "check-out"]:
         call(desk, f"{booking_path}/{action}", 204, {})
     assert call(desk, booking_path, 200)["status"] == "CHECKED_OUT"
     call(desk, booking_path, 409, data, method="PUT")
-    overview = call(desk, "/dashboard?date=2027-01-12", 200)
+    overview = call(desk, f"/dashboard?date={today}", 200)
     assert overview["occupiedRooms"] >= 1 and overview["arrivals"] >= 1
     call(admin, room_path, 200, {**room, "active": False}, method="PUT")
     assert all(row["id"] != room_id for row in call(desk, available, 200))
