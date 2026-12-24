@@ -2,14 +2,15 @@ package com.zevs.hotelcrm.db;
 
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.condition.EnabledIf;
+import org.testcontainers.DockerClientFactory;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.postgresql.util.PSQLException;
 import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -23,19 +24,31 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@Testcontainers
+@EnabledIf("databaseAvailable")
 class BookingDatabaseTest {
 
-    @Container
-    static final PostgreSQLContainer<?> db =
-            new PostgreSQLContainer<>("postgres:17-alpine");
+    static PostgreSQLContainer<?> db;
+    static String url, user, password;
+    static boolean databaseAvailable() {
+        return System.getenv("ZEVS_CONSTRAINT_DB_URL") != null || DockerClientFactory.instance().isDockerAvailable();
+    }
+    @AfterAll static void stopContainer() { if (db != null) db.stop(); }
 
     private Connection connection;
 
     @BeforeAll
     static void migrate() {
+        if (System.getenv("ZEVS_CONSTRAINT_DB_URL") != null) {
+            url = System.getenv("ZEVS_CONSTRAINT_DB_URL");
+            user = System.getenv("ZEVS_TEST_DB_USER");
+            password = java.util.Objects.toString(System.getenv("ZEVS_TEST_DB_PASSWORD"), "");
+        } else {
+            db = new PostgreSQLContainer<>("postgres:17-alpine");
+            db.start();
+            url = db.getJdbcUrl(); user = db.getUsername(); password = db.getPassword();
+        }
         Flyway.configure()
-                .dataSource(db.getJdbcUrl(), db.getUsername(), db.getPassword())
+                .dataSource(url, user, password)
                 .load()
                 .migrate();
     }
@@ -43,7 +56,7 @@ class BookingDatabaseTest {
     @BeforeEach
     void createFixtures() throws SQLException {
         connection = DriverManager.getConnection(
-                db.getJdbcUrl(), db.getUsername(), db.getPassword());
+                url, user, password);
         connection.setAutoCommit(false);
 
         executeUpdate("""
@@ -203,6 +216,30 @@ class BookingDatabaseTest {
                 """));
     }
 
+    @Test
+    void blockedRoomCannotBeBooked() throws SQLException {
+        createBlock();
+        assertConstraint("no_booking_block_overlap", () ->
+                insertBooking(1, 1, "2027-11-11", "2027-11-13", 7000));
+    }
+
+    @Test
+    void bookedRoomCannotBeBlocked() throws SQLException {
+        insertBooking(1, 1, "2027-11-11", "2027-11-13", 7000);
+        assertConstraint("no_booking_block_overlap", this::createBlock);
+    }
+
+    @Test
+    void blockAllowsAdjacentReservation() throws SQLException {
+        createBlock();
+        assertEquals(1, insertBooking(1, 1, "2027-11-12", "2027-11-14", 7000));
+    }
+
+    private void createBlock() throws SQLException {
+        executeUpdate("INSERT INTO employees(id, username, password_hash, role) VALUES (10, 'block-admin', 'synthetic-hash', 'ADMIN')");
+        executeUpdate("INSERT INTO room_blocks(room_id, created_by, check_in, check_out, reason) VALUES (1, 10, '2027-11-10', '2027-11-12', 'Maintenance')");
+    }
+
     private int insertBooking(int roomId, int guestId, String checkIn, String checkOut, int total)
             throws SQLException {
         try (PreparedStatement sql = connection.prepareStatement("""
@@ -229,4 +266,3 @@ class BookingDatabaseTest {
         assertEquals(constraintName, error.getServerErrorMessage().getConstraint());
     }
 }
-
