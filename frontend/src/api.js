@@ -1,72 +1,134 @@
-import { demo } from "./lib";
+const BASE = "/api/v1";
+const tokenEndpoints = new Set(["/auth/login", "/auth/refresh", "/auth/logout"]);
 
-export async function api(path, body, method = "POST") {
-  if (demo) return (await import("./demo")).offline(path, body, method);
-  const options = { credentials: "same-origin", cache: "no-store" };
-  if (body !== undefined || method === "DELETE") {
-    const csrf = await api("/auth/csrf");
-    options.method = method;
-    options.headers = { [csrf.headerName]: csrf.token };
-    if (body !== undefined) {
-      const form = body instanceof URLSearchParams;
-      options.headers["Content-Type"] = form ? "application/x-www-form-urlencoded" : "application/json";
-      options.body = form ? body : JSON.stringify(body);
-    }
+let accessToken;
+let sessionVersion = 0;
+let refreshInFlight;
+let cookieQueue = Promise.resolve();
+
+export class ApiError extends Error {
+  constructor(status, code, message) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
   }
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
-  const uncertain =
-    options.method && !path.startsWith("/auth/") ? " Перед повтором проверьте, сохранились ли данные." : "";
+}
+
+const messages = {
+  400: "Проверьте введённые данные.",
+  401: "Неверный логин или пароль. Войдите снова.",
+  403: "Нет доступа к этой операции. Попробуйте обновить страницу.",
+  404: "Запись не найдена.",
+  409: "Данные изменились. Проверьте доступность и повторите операцию.",
+  500: "Ошибка сервера. Попробуйте позже."
+};
+const translated = {
+  "Room is unavailable for these dates": "Номер недоступен на выбранные даты.",
+  "Email is already registered": "Пользователь с такой почтой уже зарегистрирован.",
+  "Username already exists": "Такой логин уже используется.",
+  "Booking status does not allow this action": "Операция недоступна для текущего статуса брони.",
+  "Check-in is allowed only within booking dates": "Заселение возможно только в период бронирования.",
+  "Room is inactive": "Номер закрыт для бронирования.",
+  "Check-in cannot be in the past": "Дата заезда не может быть в прошлом.",
+  "checkOut must be after checkIn": "Дата выезда должна быть позже даты заезда.",
+  "Record already exists": "Запись с такими данными уже существует.",
+  "Password must not exceed 72 UTF-8 bytes": "Пароль слишком длинный."
+};
+
+async function request(path, options = {}) {
+  let response;
   try {
-    const response = await fetch("/api/v1" + path, { ...options, signal: controller.signal });
-    if (!response.ok) {
-      const payload = await response.json().catch(() => ({}));
-      const fallback = {
-        400: "Проверьте поля формы",
-        401: path === "/auth/login" ? "Неверный логин или пароль." : "Сеанс завершён. Войдите снова.",
-        403: "Нет доступа к операции. Проверьте роль или войдите снова.",
-        404: "Запись не найдена",
-        409: "Данные изменились. Обновите список.",
-        422: "Проверьте введённые данные.",
-        429: "Слишком много запросов. Повторите чуть позже.",
-      };
-      const error = new Error(
-        response.status >= 500
-          ? "Ошибка сервера. Обновите данные." + uncertain
-          : payload.message || fallback[response.status] || "Не удалось выполнить запрос.",
-      );
-      error.status = response.status;
-      throw error;
-    }
-    if (response.status === 204) {
-      if (!options.method || ["/guests", "/rooms", "/bookings"].includes(path)) throw new SyntaxError();
-      return;
-    }
-    if (!response.headers.get("content-type")?.includes("application/json")) {
-      throw new Error("Вместо данных сервер вернул страницу. Проверьте подключение API." + uncertain);
-    }
-    const data = await response.json();
-    if (
-      !data ||
-      typeof data !== "object" ||
-      (path === "/auth/csrf" && (!data.token || !data.headerName)) ||
-      (path === "/auth/me" && (!Array.isArray(data.roles) || !data.username)) ||
-      (path.startsWith("/dashboard?") && !Number.isInteger(data.activeRooms)) ||
-      (options.method === "POST" && ["/rooms", "/guests", "/bookings"].includes(path) && !data.id) ||
-      (!options.method &&
-        /^\/(rooms|guests|bookings)(\?|$|\/available|\/\d+\/events)/.test(path) &&
-        !Array.isArray(data))
-    ) {
-      throw new SyntaxError();
-    }
-    return data;
-  } catch (err) {
-    if (controller.signal.aborted) throw new Error("Сервер не ответил за 15 секунд." + uncertain);
-    if (err instanceof SyntaxError)
-      throw new Error("Сервер прислал некорректные данные. Обновите страницу." + uncertain);
-    if (err instanceof TypeError) throw new Error("Нет связи с сервером. Проверьте подключение." + uncertain);
-    throw err;
-  } finally {
-    clearTimeout(timeout);
+    response = await fetch(BASE + path, { credentials: "same-origin", cache: "no-store", ...options });
+  } catch (error) {
+    if (error.name === "AbortError") throw error;
+    throw new ApiError(0, "NETWORK", "Нет связи с сервером. Проверьте, запущен ли backend.");
   }
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new ApiError(response.status, data.code, translated[data.message] ||
+      (data.code === "ROOM_NOT_AVAILABLE" ? "Номер недоступен на выбранные даты." :
+        messages[response.status] || "Не удалось выполнить запрос."));
+  }
+  if (response.status === 204) return null;
+  if (!response.headers.get("content-type")?.includes("application/json")) {
+    throw new ApiError(0, "NETWORK", "Сервер вернул неверный формат ответа. Проверьте настройки API.");
+  }
+  return response.json();
+}
+
+async function send(path, { method = "GET", data, signal } = {}, token) {
+  const headers = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (method === "POST" && (tokenEndpoints.has(path) || path === "/auth/register")) {
+    const csrf = await request("/auth/csrf", { signal });
+    headers[csrf.headerName] = csrf.token;
+  }
+  let body;
+  if (data !== undefined) {
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify(data);
+  }
+  return request(path, { method, headers, body, signal });
+}
+
+function withRefreshCookieLock(action) {
+  const locks = globalThis.navigator?.locks;
+  if (locks) return locks.request("zevs-auth", action);
+  const result = cookieQueue.then(action);
+  cookieQueue = result.then(() => undefined, () => undefined);
+  return result;
+}
+
+function refreshAccessToken() {
+  refreshInFlight ??= api("/auth/refresh", { method: "POST" }).finally(() => {
+    refreshInFlight = undefined;
+  });
+  return refreshInFlight;
+}
+
+export async function restoreSession() {
+  if (!accessToken) await refreshAccessToken();
+  return get("/auth/me");
+}
+
+export async function api(path, options) {
+  if (tokenEndpoints.has(path)) {
+    return withRefreshCookieLock(async () => {
+      const response = await send(path, options);
+      accessToken = response?.accessToken;
+      if (path !== "/auth/refresh") sessionVersion += 1;
+      return response;
+    });
+  }
+  if (path === "/auth/register" || path === "/auth/csrf") return send(path, options);
+
+  const token = accessToken;
+  const version = sessionVersion;
+  try {
+    return await send(path, options, token);
+  } catch (error) {
+    if (error.status !== 401 || !token || !accessToken || version !== sessionVersion) throw error;
+    options?.signal?.throwIfAborted();
+    if (token === accessToken) {
+      try {
+        await refreshAccessToken();
+      } catch (refreshError) {
+        if (refreshError.status === 401 && version === sessionVersion) accessToken = undefined;
+        throw refreshError;
+      }
+    }
+    if (!accessToken || version !== sessionVersion) throw error;
+    return send(path, options, accessToken);
+  }
+}
+
+export const get = (path, signal) => api(path, { signal });
+export const post = (path, data) => api(path, { method: "POST", data });
+export const put = (path, data) => api(path, { method: "PUT", data });
+export const remove = (path) => api(path, { method: "DELETE" });
+
+export function query(path, params) {
+  const search = new URLSearchParams(Object.entries(params).filter(([, value]) => value !== "" && value != null));
+  return search.size ? path + "?" + search : path;
 }
