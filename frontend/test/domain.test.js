@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { availability, canChange, datePlus, nights, overlaps, roleOf, validDates } from "../src/domain.js";
+import { availability, canChange, datePlus, matches, nights, overlaps, roleOf, validDates } from "../src/domain.js";
 
 test("roles match backend authorities", () => {
   for (const role of ["CUSTOMER","RECEPTIONIST","ADMIN"]) assert.equal(roleOf({roles:[{authority:"ROLE_"+role}]}),role);
@@ -22,4 +22,10 @@ test("only pending and confirmed bookings can be cancelled or moved", () => {
   assert.equal(canChange({status:"CONFIRMED"}),true);
   assert.equal(canChange({status:"CHECKED_IN"}),false);
   assert.equal(canChange({status:"CANCELLED"}),false);
+});
+
+test("guest search ignores case and matches phone numbers", () => {
+  assert.equal(matches("иван", "Иванова Анна", "+79001234567"), true);
+  assert.equal(matches("4567", "Иванова Анна", "+79001234567"), true);
+  assert.equal(matches("Петров", "Иванова Анна", "+79001234567"), false);
 });
