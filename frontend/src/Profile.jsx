@@ -1,125 +1,49 @@
-import { useState, useRef, useEffect } from "react";
-import { api } from "./api";
-import { initials } from "./lib";
+import { useState } from "react";
+import { put } from "./api";
+import { roleOf, ROLES } from "./domain";
+import { Avatar, Button, ErrorBox, Field, PageHeader, useAction } from "./components";
 
-export default function Profile({ user, close, done }) {
-  const dialog = useRef(null);
+export default function Profile({ user, onUpdated, onExpired }) {
+  const customer = roleOf(user) === "CUSTOMER";
   const [photo, setPhoto] = useState(user.avatar || "");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    const node = dialog.current;
-    node.showModal();
-    return () => node.close();
-  }, []);
-  async function pick(e) {
-    const file = e.target.files[0];
-    e.target.value = "";
+  const [processing, setProcessing] = useState(false);
+  const action = useAction(onExpired);
+  async function pick(event) {
+    const file = event.target.files[0];
+    event.target.value = "";
     if (!file) return;
-    if (file.size > 10 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setError("Выберите JPG, PNG или WebP до 10 МБ.");
-      return;
+    if (file.size > 10 * 1024 * 1024 || !["image/jpeg","image/png","image/webp"].includes(file.type)) {
+      action.setError("Выберите JPG, PNG или WebP до 10 МБ."); return;
     }
     const url = URL.createObjectURL(file);
-    setBusy(true);
-    setError("");
+    setProcessing(true); action.setError(null);
     try {
-      const img = new Image();
-      img.src = url;
-      await img.decode();
-      const canvas = document.createElement("canvas");
-      canvas.width = canvas.height = 256;
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#cbbfff";
-      ctx.fillRect(0, 0, 256, 256);
-      const w = img.naturalWidth,
-        h = img.naturalHeight,
-        size = Math.min(w, h);
-      ctx.drawImage(img, (w - size) / 2, (h - size) / 2, size, size, 0, 0, 256, 256);
-      setPhoto(canvas.toDataURL("image/jpeg", 0.9));
-    } catch {
-      setError("Не удалось открыть фото. Попробуйте другой файл.");
-    } finally {
-      URL.revokeObjectURL(url);
-      setBusy(false);
-    }
+      const image = new Image(); image.src = url; await image.decode();
+      const canvas = document.createElement("canvas"); canvas.width = canvas.height = 256;
+      const ctx = canvas.getContext("2d"); ctx.fillStyle = "#e5f1e8"; ctx.fillRect(0,0,256,256);
+      const size = Math.min(image.naturalWidth, image.naturalHeight);
+      ctx.drawImage(image,(image.naturalWidth-size)/2,(image.naturalHeight-size)/2,size,size,0,0,256,256);
+      setPhoto(canvas.toDataURL("image/jpeg",.9));
+    } catch { action.setError("Не удалось открыть выбранное фото."); }
+    finally { URL.revokeObjectURL(url); setProcessing(false); }
   }
-  async function save(e) {
-    e.preventDefault();
-    const values = Object.fromEntries(new FormData(e.currentTarget));
-    setBusy(true);
-    setError("");
-    try {
-      done(await api("/auth/me", { ...values, avatar: photo }, "PUT"));
-    } catch (err) {
-      setError(err.message);
-      setBusy(false);
-    }
+  function save(event) {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(event.currentTarget));
+    action.run(() => put("/auth/me", { ...values, avatar: photo }), onUpdated);
   }
-  return (
-    <dialog
-      ref={dialog}
-      aria-label="Мой профиль"
-      onCancel={(e) => {
-        e.preventDefault();
-        if (!busy) close();
-      }}
-    >
-      <div className="editor">
-        <div className="row spread">
-          <h2>Мой профиль</h2>
-          <small>{user.username}</small>
-        </div>
-        <form onSubmit={save}>
-          <div className="row">
-            <i className="portrait big-avatar">
-              {photo ? <img alt="Фото профиля" src={photo} /> : initials(user.displayName || user.username)}
-            </i>
-            <div>
-              <label className="photo-pick">
-                Выбрать фото
-                <input disabled={busy} type="file" accept="image/jpeg,image/png,image/webp" onChange={pick} />
-              </label>
-              <small>JPG, PNG, WebP до 10 МБ</small>
-              {photo && (
-                <button disabled={busy} className="link" type="button" onClick={() => setPhoto("")}>
-                  Удалить фото
-                </button>
-              )}
-            </div>
-          </div>
-          <label>
-            Имя и фамилия
-            <input
-              name="displayName"
-              defaultValue={user.displayName}
-              placeholder={user.username}
-              maxLength={100}
-            />
-          </label>
-          <label>
-            Телефон
-            <input name="phone" type="tel" defaultValue={user.phone} maxLength={40} />
-          </label>
-          <label>
-            Электронная почта
-            <input name="email" type="email" defaultValue={user.email} maxLength={160} />
-          </label>
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-          <div className="pair">
-            <button type="button" disabled={busy} onClick={close}>
-              Отмена
-            </button>
-            <button disabled={busy} className="primary">
-              Сохранить
-            </button>
-          </div>
-        </form>
+  return <>
+    <PageHeader title="Мой профиль" description="Данные вашей учётной записи."/>
+    <section className="panel profile-panel">
+      <div className="profile-identity"><Avatar large name={user.displayName || user.username} avatar={photo}/><div><h2>{user.displayName || user.username}</h2><p className="muted">{ROLES[roleOf(user)]} · {user.username}</p></div>
+        {!customer && <div className="photo-actions"><label className="button secondary file-input">Выбрать фото<input disabled={action.busy || processing} type="file" accept="image/jpeg,image/png,image/webp" onChange={pick}/></label>{photo && <Button variant="ghost" disabled={processing || action.busy} onClick={() => setPhoto("")}>Удалить</Button>}</div>}
       </div>
-    </dialog>
-  );
+      {customer ? <div className="profile-info"><div><small>ФИО</small><strong>{user.displayName}</strong></div><div><small>Электронная почта</small><strong>{user.email || "—"}</strong></div><div><small>Телефон</small><strong>{user.phone || "—"}</strong></div><p className="muted">Для изменения данных гостя обратитесь к сотруднику отеля.</p></div> :
+        <form className="form-stack" onSubmit={save} key={user.username}>
+          <div className="form-grid two"><Field label="Имя и фамилия" name="displayName" defaultValue={user.displayName} maxLength={100}/><Field label="Электронная почта" name="email" type="email" defaultValue={user.email} maxLength={160}/></div>
+          <Field label="Телефон" name="phone" type="tel" defaultValue={user.phone} maxLength={40}/>
+          <ErrorBox error={action.error}/><div className="modal-actions"><Button type="submit" disabled={action.busy || processing}>{action.busy ? "Сохраняем…" : "Сохранить изменения"}</Button></div>
+        </form>}
+    </section>
+  </>;
 }
