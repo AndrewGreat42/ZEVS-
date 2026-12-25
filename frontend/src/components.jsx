@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { STATES, initials, today, datePlus, validDates } from "./domain";
+import { STATES, initials, phoneDigits, today, datePlus, validDates } from "./domain";
 
 // Small interface icons, kept local so the UI does not load an external font or icon service.
 const paths = {
@@ -51,6 +51,44 @@ export function Empty({ icon = "calendar", title = "Нет записей", text
 export function Field({ label, children, className = "", ...props }) {
   return <label className={"field " + className}><span>{label}</span>{children || <input {...props}/>}</label>;
 }
+
+export function PhoneField({ label = "Телефон", defaultValue, required = false }) {
+  const initial = phoneDigits(defaultValue);
+  const [digits, setDigits] = useState(initial ?? "");
+  const [error, setError] = useState(initial === null ? "Проверьте сохранённый номер: " + defaultValue : "");
+
+  function change(value) {
+    setDigits(value);
+    setError("");
+  }
+
+  function paste(event) {
+    event.preventDefault();
+    const input = event.currentTarget;
+    const text = event.clipboardData.getData("text");
+    const part = phoneDigits(text);
+    const { selectionStart, selectionEnd } = input;
+    if (part === null || digits.length - (selectionEnd - selectionStart) + part.length > 10) {
+      setError("Введите 10 цифр после +7.");
+      return;
+    }
+    change(digits.slice(0, selectionStart) + part + digits.slice(selectionEnd));
+  }
+
+  return <Field label={label}>
+    <div className="phone-field">
+      <span>+7</span>
+      <input type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="9001234567"
+        required={required} maxLength={10} pattern="[0-9]{10}" title="Введите 10 цифр после +7"
+        value={digits} onChange={e => change(e.target.value.replace(/\D/g, ""))} onPaste={paste}
+        onKeyDown={e => { if (!digits && ["Backspace", "Delete"].includes(e.key)) setError(""); }}
+        ref={input => { if (input) input.setCustomValidity(error); }}/>
+      <input type="hidden" name="phone" value={digits ? "+7" + digits : ""}/>
+    </div>
+    {error && <small role="alert">{error}</small>}
+  </Field>;
+}
+
 export function DateFields({ from, to, setFrom, setTo, min, required = true }) {
   const earliestStart = min && (!from || from < min) ? min : from;
   function changeStart(value) {

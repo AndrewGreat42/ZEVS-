@@ -41,3 +41,8 @@
   .occupancy-legend>div{column-gap:3px;font-size:10px}
   .detail-top{flex-wrap:wrap}
 }
+
+.phone-field{display:flex;align-items:center;border:1px solid var(--line);border-radius:11px;background:white;padding-left:12px}
+.phone-field input{border:0;outline:none;flex:1;padding-left:6px}
+.phone-field:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.phone-field + small{color:var(--accent)}

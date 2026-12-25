@@ -47,3 +47,10 @@ export function availability(stats) {
   const blocked = Number(stats?.blockedRooms) || 0;
   return { total, occupied, blocked, free: Math.max(0, total - occupied - blocked), percent: total ? Math.round(100 * occupied / total) : 0 };
 }
+
+export function phoneDigits(value = "") {
+  const number = (value ?? "").replace(/[\s()-]/g, "");
+  if (/^[0-9]{0,10}$/.test(number)) return number;
+  if (/^(\+7|7|8)[0-9]{10}$/.test(number)) return number.slice(-10);
+  return null;
+}

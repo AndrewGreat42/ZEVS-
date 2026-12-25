@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { availability, canChange, datePlus, matches, nights, overlaps, roleOf, validDates } from "../src/domain.js";
+import { availability, canChange, datePlus, matches, nights, overlaps, phoneDigits, roleOf, validDates } from "../src/domain.js";
 
 test("roles match backend authorities", () => {
   for (const role of ["CUSTOMER","RECEPTIONIST","ADMIN"]) assert.equal(roleOf({roles:[{authority:"ROLE_"+role}]}),role);
@@ -28,4 +28,14 @@ test("guest search ignores case and matches phone numbers", () => {
   assert.equal(matches("иван", "Иванова Анна", "+79001234567"), true);
   assert.equal(matches("4567", "Иванова Анна", "+79001234567"), true);
   assert.equal(matches("Петров", "Иванова Анна", "+79001234567"), false);
+});
+
+test("phone input accepts Russian numbers and preserves leading zeros", () => {
+  assert.equal(phoneDigits("+7 (900) 123-45-67"), "9001234567");
+  assert.equal(phoneDigits("8 900 123 45 67"), "9001234567");
+  assert.equal(phoneDigits("0123456789"), "0123456789");
+  assert.equal(phoneDigits(null), "");
+  for (const value of ["+19001234567", "+790012345678", "90012a4567"]) {
+    assert.equal(phoneDigits(value), null);
+  }
 });

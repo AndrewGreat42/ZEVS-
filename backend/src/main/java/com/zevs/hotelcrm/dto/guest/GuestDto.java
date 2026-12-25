@@ -4,6 +4,6 @@ import jakarta.validation.constraints.*;
 
 public record GuestDto(Long id, String fullName, String phone, String email) {
     public record Input(@NotBlank @Size(max = 160) String fullName,
-                        @NotBlank @Size(max = 40) String phone, @Email @Size(max = 160) String email) {
+                        @NotBlank @Pattern(regexp = "[+]7[0-9]{10}", message = "Ожидается +7 и 10 цифр") String phone, @Email @Size(max = 160) String email) {
     }
 }

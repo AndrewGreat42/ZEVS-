@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { get, post, put, query } from "./api";
 import { CAPACITY, money, nights, roomType } from "./domain";
-import { Button, DateFields, ErrorBox, Field, Loading, Modal, useAction, useAsync, useBookingDates, useDates } from "./components";
+import { Button, DateFields, ErrorBox, Field, PhoneField, Loading, Modal, useAction, useAsync, useBookingDates, useDates } from "./components";
 
 export function RoomForm({ item, onClose, onDone, onExpired }) {
   const action = useAction(onExpired);
@@ -33,7 +33,7 @@ export function GuestForm({ item, onClose, onDone, onExpired }) {
   return <Modal title={item ? "Карточка гостя" : "Добавить гостя"} onClose={onClose} busy={action.busy}>
     <form className="form-stack" onSubmit={submit}>
       <Field label="Фамилия, имя, отчество" name="fullName" placeholder="Иванов Иван Иванович" maxLength={160} defaultValue={item?.fullName} required/>
-      <Field label="Телефон" name="phone" type="tel" placeholder="+7 900 000-00-00" defaultValue={item?.phone} maxLength={40} required/>
+      <PhoneField defaultValue={item?.phone} required/>
       <Field label="Электронная почта" name="email" type="email" maxLength={160} defaultValue={item?.email || ""}/>
       <ErrorBox error={action.error}/><div className="modal-actions"><Button variant="secondary" onClick={onClose} disabled={action.busy}>Отмена</Button><Button type="submit" disabled={action.busy}>Сохранить</Button></div>
     </form>
