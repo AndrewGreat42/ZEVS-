@@ -82,15 +82,13 @@ public class BookingService {
 
     @Transactional
     public BookingDto create(Actor actor, BookingDto.Input input) {
-        DateRange dates = new DateRange(input.checkIn(), input.checkOut());
+        DateRange dates = bookingDates(input.checkIn(), input.checkOut());
         long guestId;
         Employee creator = null;
         if (actor.customer()) {
             guestId = accounts.customerGuestId(actor.username());
             if (input.guestId() != null && input.guestId() != guestId)
                 throw Errors.forbidden("Cannot book for another guest");
-            if (dates.checkIn().isBefore(LocalDate.now(HOTEL_ZONE)))
-                throw Errors.badRequest("Check-in cannot be in the past");
         } else {
             if (input.guestId() == null) throw Errors.badRequest("guestId is required for staff bookings");
             guestId = input.guestId();
@@ -107,7 +105,7 @@ public class BookingService {
         if (actor.customer()) throw Errors.forbidden("Staff role required");
         Booking b = lock(id);
         BookingRules.ensureReschedulable(b.status());
-        DateRange dates = new DateRange(input.checkIn(), input.checkOut());
+        DateRange dates = bookingDates(input.checkIn(), input.checkOut());
         long oldRoomId = b.room().getId(), newRoomId = input.roomId();
         // Lock both room calendars in ascending order to serialize transfers with other reservations and blocks.
         Room destination;
@@ -130,6 +128,13 @@ public class BookingService {
         checkOwner(actor, b);
         b.changeStatus(BookingRules.transition(b.status(), action, actor.role(), b.checkIn(), b.checkOut(), LocalDate.now(HOTEL_ZONE)));
         bookings.flush();
+    }
+
+    private static DateRange bookingDates(LocalDate checkIn, LocalDate checkOut) {
+        DateRange dates = new DateRange(checkIn, checkOut);
+        if (checkIn.isBefore(LocalDate.now(HOTEL_ZONE)))
+            throw Errors.badRequest("Check-in cannot be in the past");
+        return dates;
     }
 
     private void ensureAvailable(long roomId, long excludedBooking, DateRange dates) {

@@ -166,11 +166,27 @@ class CalendarApiTest {
         desk.login("desk-user","DeskPassword123");
         assertEquals("ROLE_CUSTOMER",first.get("/auth/me",200).get("roles").get(0).get("authority").asText());
         assertEquals(403,first.send("GET","/guests",null,null).statusCode());
-        LocalDate start=LocalDate.now(ZoneId.of("Europe/Moscow")).plusDays(1),end=start.plusDays(2);
+        LocalDate today = LocalDate.now(ZoneId.of("Europe/Moscow"));
+        LocalDate start=today.plusDays(1),end=start.plusDays(2);
+        var pastDates = json.createObjectNode().put("roomId", room)
+                .put("checkIn", today.minusDays(1).toString()).put("checkOut", today.toString());
+        String past = pastDates.toString();
+        assertEquals(400, first.send("POST", "/bookings", past, "application/json").statusCode());
         String dates="\"checkIn\":\""+start+"\",\"checkOut\":\""+end+"\"";
         String request="{\"roomId\":"+room+","+dates+"}";
         long id=first.write("POST","/bookings",request,201).get("id").asLong();
-        assertEquals(1,first.get("/bookings",200).size());
+        long guestId = first.get("/bookings/" + id, 200).get("guestId").asLong();
+        String staffPast = pastDates.put("guestId", guestId).toString();
+        for (Session staff : List.of(desk, admin)) {
+            assertEquals(400, staff.send("POST", "/bookings", staffPast, "application/json").statusCode());
+            assertEquals(400, staff.send("PUT", "/bookings/" + id, past, "application/json").statusCode());
+        }
+        assertEquals(start.toString(), first.get("/bookings/" + id, 200).get("checkIn").asText());
+        String sameDay = json.createObjectNode().put("roomId", room).put("guestId", guestId)
+                .put("checkIn", today.toString()).put("checkOut", start.toString()).toString();
+        long sameDayId = desk.write("POST", "/bookings", sameDay, 201).get("id").asLong();
+        desk.write("POST", "/bookings/" + sameDayId + "/cancel", "{}", 204);
+        assertEquals(2,first.get("/bookings",200).size());
         assertEquals(0,second.get("/bookings",200).size());
         assertEquals(404,second.send("GET","/bookings/"+id,null,null).statusCode());
         assertEquals(403,second.send("POST","/bookings/"+id+"/confirm","{}","application/json").statusCode());
