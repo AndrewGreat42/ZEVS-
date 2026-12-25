@@ -1,6 +1,3 @@
--- Только для локальной учебной базы ZEVS после запуска backend.
-BEGIN;
-SET LOCAL lock_timeout = '5s';
 DO $demo$
 DECLARE
   d date := (now() AT TIME ZONE 'Europe/Moscow')::date;
@@ -17,14 +14,15 @@ DECLARE
   kind int;
   b record;
 BEGIN
+  SET LOCAL lock_timeout = '5s';
   PERFORM pg_advisory_xact_lock(711298401);
   IF EXISTS (SELECT FROM guests WHERE email LIKE 'guest%@defense.zevs.invalid') THEN
     RAISE NOTICE 'ZEVS demo already loaded. No changes.';
     RETURN;
   END IF;
-  SELECT id INTO staff FROM employees WHERE active AND role='ADMIN' ORDER BY id LIMIT 1;
+  SELECT id INTO staff FROM employees WHERE username='demo-admin' AND role='ADMIN';
   IF staff IS NULL THEN
-    RAISE EXCEPTION 'Start ZEVS with an administrator first.';
+    RAISE EXCEPTION 'Demo administrator not found.';
   END IF;
 
   -- Если этаж занят, используем другой диапазон номеров.
@@ -68,4 +66,3 @@ BEGIN
   RAISE NOTICE 'ZEVS demo loaded for %. Rooms % to %.',d,base+1,base+12;
 END;
 $demo$;
-COMMIT;
