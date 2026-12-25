@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { get, post, put, query } from "./api";
-import { CAPACITY, money, nights, roomType, today } from "./domain";
-import { Button, DateFields, ErrorBox, Field, Loading, Modal, useAction, useAsync, useDates } from "./components";
+import { CAPACITY, money, nights, roomType } from "./domain";
+import { Button, DateFields, ErrorBox, Field, Loading, Modal, useAction, useAsync, useBookingDates, useDates } from "./components";
 
 export function RoomForm({ item, onClose, onDone, onExpired }) {
   const action = useAction(onExpired);
@@ -40,12 +40,11 @@ export function GuestForm({ item, onClose, onDone, onExpired }) {
   </Modal>;
 }
 export function ReservationForm({ item, rooms, guests, day, onClose, onDone, onExpired }) {
-  const dates = useDates(item?.checkIn || day || today());
-  const [to, setTo] = useState(item?.checkOut || dates.to);
+  const dates = useBookingDates(day, item);
+  const { to, valid } = dates;
   const [roomId, setRoomId] = useState(item ? String(item.roomId) : "");
   const [guestId, setGuestId] = useState("");
   const [capacity, setCapacity] = useState("");
-  const valid = nights(dates.from, to) > 0;
   const available = useAsync(signal => valid ? get(query("/rooms/available", { checkIn: dates.from, checkOut: to, capacity }), signal) : [], [dates.from, to, capacity, valid], onExpired);
   const action = useAction(onExpired);
   let options = available.data || [];
@@ -67,9 +66,9 @@ export function ReservationForm({ item, rooms, guests, day, onClose, onDone, onE
     <form className="form-stack" onSubmit={submit}>
       {item ? <div className="detail-row"><span>Гость</span><strong>{item.fullName}</strong></div> : <Field label="Гость"><select value={guestId} onChange={event => setGuestId(event.target.value)} required><option value="">Выберите гостя</option>{guests.map(g => <option key={g.id} value={g.id}>{g.fullName}{g.phone ? " · " + g.phone : ""}</option>)}</select></Field>}
       {!item && !guests.length && <ErrorBox error="Сначала добавьте гостя в разделе «Гости»."/>}
-      <DateFields from={dates.from} to={to} setFrom={dates.setFrom} setTo={setTo}/>
+      <DateFields {...dates}/>
       <Field label="Вместимость"><select value={capacity} onChange={event => { setCapacity(event.target.value); setRoomId(""); }}><option value="">Любая</option>{Object.entries(CAPACITY).map(([key,name]) => <option value={key} key={key}>{name}</option>)}</select></Field>
-      {!valid ? <ErrorBox error="Дата выезда должна быть позже даты заезда."/> : available.loading ? <Loading text="Проверяем доступность…"/> : available.error ? <ErrorBox error={available.error} onRetry={available.refresh}/> : <Field label="Номер"><select required value={selected ? roomId : ""} onChange={event => setRoomId(event.target.value)}><option value="">{options.length ? "Выберите номер" : "Нет свободных номеров"}</option>{options.map(room => <option key={room.id} value={room.id}>№ {room.number} · {roomType(room.capacity)} · {money(item?.roomId === room.id ? item.nightlyRate : room.pricePerNight)}{room.currentRoom ? " (текущий, проверка при сохранении)" : ""}</option>)}</select></Field>}
+      {!valid ? <ErrorBox error={dates.error}/> : available.loading ? <Loading text="Проверяем доступность…"/> : available.error ? <ErrorBox error={available.error} onRetry={available.refresh}/> : <Field label="Номер"><select required value={selected ? roomId : ""} onChange={event => setRoomId(event.target.value)}><option value="">{options.length ? "Выберите номер" : "Нет свободных номеров"}</option>{options.map(room => <option key={room.id} value={room.id}>№ {room.number} · {roomType(room.capacity)} · {money(item?.roomId === room.id ? item.nightlyRate : room.pricePerNight)}{room.currentRoom ? " (текущий, проверка при сохранении)" : ""}</option>)}</select></Field>}
       {valid && selected && !available.loading && <div className="bill"><div><small>{nights(dates.from, to)} ноч. × {money(rate)}</small><span>Стоимость проживания</span></div><strong>{money(total)}</strong></div>}
       <ErrorBox error={action.error}/>
       <div className="modal-actions"><Button variant="secondary" onClick={onClose} disabled={action.busy}>Отмена</Button><Button type="submit" disabled={action.busy || !selected || !valid || available.loading || !!available.error || (!item && !guestId) || total > 9999999999.99}>{action.busy ? "Сохраняем…" : item ? "Перенести бронь" : "Создать бронь"}</Button></div>

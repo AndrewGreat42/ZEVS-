@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { get, post, query } from "./api";
-import { CAPACITY, STATES, dateLabel, matches, money, nights, roomType, today } from "./domain";
-import { Button, DateFields, Empty, ErrorBox, Field, Icon, Loading, Modal, PageHeader, Search, Status, useAction, useAsync, useDates } from "./components";
+import { CAPACITY, STATES, dateLabel, matches, money, nights, roomType } from "./domain";
+import { Button, DateFields, Empty, ErrorBox, Field, Icon, Loading, Modal, PageHeader, Search, Status, useAction, useAsync, useBookingDates } from "./components";
 import BookingDetail from "./BookingDetail";
 
 function BookRoom({ room, from, to, onClose, onDone, onExpired }) {
@@ -38,7 +38,7 @@ function RoomCard({ room, from, to, choose }) {
 }
 
 export default function Customer({ section, navigate, refresh, notify, onExpired }) {
-  const dates = useDates();
+  const dates = useBookingDates();
   const [capacity, setCapacity] = useState("");
   const [category, setCategory] = useState("");
   const [selected, setSelected] = useState(null);
@@ -51,17 +51,17 @@ export default function Customer({ section, navigate, refresh, notify, onExpired
     [section, dates.from, dates.to, dates.valid, capacity, category, refresh], onExpired);
   const bookings = useAsync(signal => get("/bookings", signal), [refresh], onExpired);
   const categories = [...new Set((catalog.data || []).map(room => room.category))];
-  const valid = dates.valid && dates.from >= today();
+  const { valid } = dates;
   if (section === "catalog") return <>
     <PageHeader title="Выберите свой номер" description="Найдите свободный номер на нужные даты и оформите бронирование."/>
     <section className="catalog-banner"><div><h2>{dateLabel(dates.from)} — {dateLabel(dates.to, true)}</h2><p>{dates.valid ? nights(dates.from, dates.to) + " ноч. · Выбранный период проживания" : "Укажите даты проживания"}</p></div><div className="catalog-banner-emblem"><Icon name="bed" size={92}/></div></section>
     <section className="panel catalog-filters">
-      <div className="form-grid two"><DateFields {...dates} min={today()}/><Field label="Категория"><select value={category} onChange={event => setCategory(event.target.value)}><option value="">Все категории</option>{categories.map(value => <option key={value}>{value}</option>)}</select></Field></div>
+      <div className="form-grid two"><DateFields {...dates}/><Field label="Категория"><select value={category} onChange={event => setCategory(event.target.value)}><option value="">Все категории</option>{categories.map(value => <option key={value}>{value}</option>)}</select></Field></div>
       <div className="capacity-filter" aria-label="Вместимость"><span>Количество гостей</span><div className="chips">{[["","Все"],["1","1 гость"],["2","2 гостя"],["3","3 гостя"]].map(([value, name]) => <button key={value} className={"chip" + (capacity === value ? " chip-active" : "")} onClick={() => setCapacity(value)} aria-pressed={capacity === value}>{name}</button>)}</div></div>
     </section>
     <div className="section-title"><h2>Доступные номера</h2>{!available.loading && valid && !available.error && <span>{available.data?.length || 0} найд.</span>}</div>
     <ErrorBox error={catalog.error} onRetry={catalog.refresh}/>
-    {!valid ? <ErrorBox error="Укажите корректные даты заезда и выезда."/> : available.loading ? <Loading text="Проверяем свободные номера…"/> : available.error ? <ErrorBox error={available.error} onRetry={available.refresh}/> :
+    {!valid ? <ErrorBox error={dates.error}/> : available.loading ? <Loading text="Проверяем свободные номера…"/> : available.error ? <ErrorBox error={available.error} onRetry={available.refresh}/> :
       available.data?.length ? <div className="room-grid">{available.data.map(room => <RoomCard key={room.id} room={room} from={dates.from} to={dates.to} choose={setSelected}/>)}</div> :
         <section className="panel"><Empty icon="bed" title="Нет свободных номеров" text="Попробуйте другие даты или измените фильтр вместимости."/></section>}
     {selected && <BookRoom room={selected} from={dates.from} to={dates.to} onClose={() => setSelected(null)} onExpired={onExpired} onDone={() => {setSelected(null); notify("Бронирование создано"); navigate("my-bookings");}}/>}

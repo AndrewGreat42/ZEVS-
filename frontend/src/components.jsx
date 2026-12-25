@@ -52,19 +52,28 @@ export function Field({ label, children, className = "", ...props }) {
   return <label className={"field " + className}><span>{label}</span>{children || <input {...props}/>}</label>;
 }
 export function DateFields({ from, to, setFrom, setTo, min, required = true }) {
+  const earliestStart = min && (!from || from < min) ? min : from;
   function changeStart(value) {
     setFrom(value);
     if (value && (!to || value >= to)) setTo(datePlus(value, 1));
   }
   return <div className="form-grid two">
     <Field label="Заезд" type="date" value={from} min={min} required={required} onChange={event => changeStart(event.target.value)}/>
-    <Field label="Выезд" type="date" value={to} min={from ? datePlus(from, 1) : min} required={required} onChange={event => setTo(event.target.value)}/>
+    <Field label="Выезд" type="date" value={to} min={earliestStart ? datePlus(earliestStart, 1) : undefined} required={required} onChange={event => setTo(event.target.value)}/>
   </div>;
 }
-export function useDates(initial = today()) {
+export function useDates(initial = today(), end = datePlus(initial, 1)) {
   const [from, setFrom] = useState(initial);
-  const [to, setTo] = useState(datePlus(initial, 1));
+  const [to, setTo] = useState(end);
   return { from, to, setFrom, setTo, valid: validDates(from, to) };
+}
+export function useBookingDates(day = today(), booking) {
+  const min = today();
+  const start = booking?.checkIn ?? (day > min ? day : min);
+  const dates = useDates(start, booking?.checkOut);
+  const past = dates.from && dates.from < min;
+  return { ...dates, min, valid: dates.valid && !past,
+    error: past ? "Дата заезда не может быть в прошлом." : "Дата выезда должна быть позже даты заезда." };
 }
 export function Modal({ title, children, onClose, busy = false }) {
   const ref = useRef(null);
