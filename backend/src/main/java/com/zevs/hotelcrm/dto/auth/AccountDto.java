@@ -18,11 +18,11 @@ public final class AccountDto {
 
     public record Register(@NotBlank @Email @Size(max = 160) String email,
                            @NotBlank @Size(max = 160) String fullName,
-                           @NotBlank @Size(min = 8, max = 72) String password, @Size(max = 40) String phone) {
+                           @NotBlank @Size(min = 8, max = 72) String password, @Pattern(regexp = "([+]7[0-9]{10})?", message = "Ожидается +7 и 10 цифр") String phone) {
     }
 
     public record Profile(@NotNull @Size(max = 100) String displayName,
-                          @NotNull @Email @Size(max = 160) String email, @NotNull @Size(max = 40) String phone,
+                          @NotNull @Email @Size(max = 160) String email, @NotNull @Pattern(regexp = "([+]7[0-9]{10})?", message = "Ожидается +7 и 10 цифр") String phone,
                           @NotNull @Size(max = 200000) String avatar) {
     }
 

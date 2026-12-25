@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { put } from "./api";
 import { roleOf, ROLES } from "./domain";
-import { Avatar, Button, ErrorBox, Field, PageHeader, useAction } from "./components";
+import { Avatar, Button, ErrorBox, Field, PhoneField, PageHeader, useAction } from "./components";
 
 export default function Profile({ user, onUpdated, onExpired }) {
   const customer = roleOf(user) === "CUSTOMER";
@@ -41,7 +41,7 @@ export default function Profile({ user, onUpdated, onExpired }) {
       {customer ? <div className="profile-info"><div><small>ФИО</small><strong>{user.displayName}</strong></div><div><small>Электронная почта</small><strong>{user.email || "—"}</strong></div><div><small>Телефон</small><strong>{user.phone || "—"}</strong></div><p className="muted">Для изменения данных гостя обратитесь к сотруднику отеля.</p></div> :
         <form className="form-stack" onSubmit={save} key={user.username}>
           <div className="form-grid two"><Field label="Имя и фамилия" name="displayName" defaultValue={user.displayName} maxLength={100}/><Field label="Электронная почта" name="email" type="email" defaultValue={user.email} maxLength={160}/></div>
-          <Field label="Телефон" name="phone" type="tel" defaultValue={user.phone} maxLength={40}/>
+          <PhoneField defaultValue={user.phone}/>
           <ErrorBox error={action.error}/><div className="modal-actions"><Button type="submit" disabled={action.busy || processing}>{action.busy ? "Сохраняем…" : "Сохранить изменения"}</Button></div>
         </form>}
     </section>

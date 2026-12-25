@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Brand, Button, ErrorBox, Field, Icon } from "./components";
+import { Brand, Button, ErrorBox, Field, PhoneField, Icon } from "./components";
 import { post, get } from "./api";
 
 export default function Auth({ onLogin, message, initialError }) {
@@ -56,7 +56,7 @@ export default function Auth({ onLogin, message, initialError }) {
           {mode === "register" ? <>
             <Field label="Фамилия, имя, отчество" name="fullName" placeholder="Иванов Иван Иванович" autoComplete="name" required maxLength={160}/>
             <Field label="Электронная почта" name="email" type="email" placeholder="name@example.com" autoComplete="email" required maxLength={160}/>
-            <Field label="Телефон (необязательно)" name="phone" type="tel" placeholder="+7 900 000-00-00" autoComplete="tel" maxLength={40}/>
+            <PhoneField label="Телефон (необязательно)"/>
           </> : <Field label="Почта или логин" name="username" placeholder="name@example.com" autoComplete="username" required maxLength={160}/>}
           <Field label="Пароль"><div className="password-field"><input name="password" type={showPassword ? "text" : "password"} placeholder={mode === "register" ? "Не менее 8 символов" : "Введите пароль"} minLength={mode === "register" ? 8 : undefined} maxLength={72} autoComplete={mode === "register" ? "new-password" : "current-password"} required/><button type="button" onClick={() => setShowPassword(value => !value)}>{showPassword ? "Скрыть" : "Показать"}</button></div></Field>
           {notice && <p className="notice-inline"><Icon name="check" size={17}/>{notice}</p>}
