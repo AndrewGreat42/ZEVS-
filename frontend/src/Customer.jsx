@@ -20,11 +20,24 @@ function BookRoom({ room, from, to, onClose, onDone, onExpired }) {
   </Modal>;
 }
 
+function roomPhoto(room) {
+  const category = room.category.trim().toLowerCase();
+  const group = {
+    "стандарт": "standard", standard: "standard",
+    "комфорт": "comfort", comfort: "comfort",
+    "люкс": "suite", suite: "suite", luxury: "suite"
+  }[category] ?? ["standard", "comfort", "suite"][room.capacity - 1] ?? "standard";
+  // Consecutive demo rooms repeat categories every three numbers.
+  const number = Number(room.number) || room.id;
+  const variant = Math.floor(Math.abs(number - 1) / 3) % 3 + 1;
+  return `/rooms/${group}-${variant}.webp`;
+}
+
 function RoomCard({ room, from, to, choose }) {
   const total = Number(room.pricePerNight) * nights(from, to);
   return <article className="room-card panel">
-    <div className={"room-card-top room-type-" + room.capacity}>
-      <div className="room-emblem"><Icon name="bed" size={42}/></div>
+    <div className="room-card-top">
+      <img className="room-photo" src={roomPhoto(room)} alt={`Пример интерьера номера категории «${room.category}»`} loading="lazy" decoding="async"/>
       <span className="room-number">№ {room.number}</span>
       <span className="room-available"><span/> Свободен</span>
     </div>
