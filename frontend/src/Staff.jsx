@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { get, query, remove } from "./api";
 import { CAPACITY, ROLES, STATES, availability, dateLabel, matches, money, overlaps, roomType, today } from "./domain";
-import { Avatar, Button, DateFields, Empty, ErrorBox, Field, Icon, Loading, Modal, PageHeader, Search, Status, Table, useAction, useAsync, useDates } from "./components";
+import { Avatar, Button, DateFields, Empty, ErrorBox, Field, Icon, Loading, Modal, PageHeader, Search, Status, Table, useAction, useAsync, useBookingDates } from "./components";
 import { BlockForm, EmployeeForm, GuestForm, ReservationForm, RoomForm } from "./StaffForms";
 import BookingDetail from "./BookingDetail";
 
@@ -77,7 +77,7 @@ function RoomsPage({ data, admin, open, refresh, onExpired }) {
   const [capacity, setCapacity] = useState("");
   const [category, setCategory] = useState("");
   const [filter, setFilter] = useState(false);
-  const dates = useDates();
+  const dates = useBookingDates();
   const free = useAsync(signal => filter && dates.valid ?
     get(query("/rooms/available",{checkIn: dates.from, checkOut: dates.to, category, capacity}),signal) : [],
     [filter,dates.from,dates.to,dates.valid,category,capacity,refresh],onExpired);
@@ -88,7 +88,7 @@ function RoomsPage({ data, admin, open, refresh, onExpired }) {
     <section className="panel list-panel">
       <div className="toolbar"><Search value={search} onChange={setSearch} placeholder="Поиск по номеру или категории"/><select value={category} aria-label="Категория" onChange={e => setCategory(e.target.value)}><option value="">Все категории</option>{categories.map(value => <option key={value}>{value}</option>)}</select><select aria-label="Вместимость" value={capacity} onChange={e => setCapacity(e.target.value)}><option value="">Любая вместимость</option>{Object.entries(CAPACITY).map(([id,name]) => <option key={id} value={id}>{name}</option>)}</select></div>
       <div className="toolbar room-filter"><label className="checkbox-field"><input type="checkbox" checked={filter} onChange={event => setFilter(event.target.checked)}/> Только свободные на даты</label>{filter && <DateFields {...dates}/>}<span className="result-count">Найдено: {rooms.length}</span></div>
-      {filter && !dates.valid ? <ErrorBox error="Укажите действительный период проживания."/> : filter && free.loading ? <Loading text="Проверяем доступность…"/> : filter && free.error ? <ErrorBox error={free.error} onRetry={free.refresh}/> : rooms.length ? <Table label="Номера" headers={["Номер", "Категория", "Вместимость", "Цена за ночь", "Доступ", ""]}>
+      {filter && !dates.valid ? <ErrorBox error={dates.error}/> : filter && free.loading ? <Loading text="Проверяем доступность…"/> : filter && free.error ? <ErrorBox error={free.error} onRetry={free.refresh}/> : rooms.length ? <Table label="Номера" headers={["Номер", "Категория", "Вместимость", "Цена за ночь", "Доступ", ""]}>
         {rooms.map(room => <tr key={room.id}><td><div className="person-cell"><div className="table-room-icon"><Icon name="bed" size={20}/></div><strong>№ {room.number}</strong></div></td><td>{room.category}</td><td>{roomType(room.capacity)} · {room.capacity} мест.</td><td><strong className="nowrap">{money(room.pricePerNight)}</strong></td><td><Status status={room.active ? "confirmed" : "cancelled"} label={room.active ? (filter ? "Свободен" : "Активен") : "Закрыт"}/></td><td>{admin && <Button variant="ghost" icon="edit" onClick={() => open("room",room)}>Изменить</Button>}</td></tr>)}
       </Table> : <Empty icon="bed" title="Номера не найдены" text={data.rooms.length ? "Измените параметры поиска или даты." : admin ? "Добавьте первый номер в каталог." : "Администратор ещё не добавил номера."} action={admin && !data.rooms.length ? <Button icon="plus" onClick={() => open("room")}>Добавить номер</Button> : undefined}/>}
     </section>
