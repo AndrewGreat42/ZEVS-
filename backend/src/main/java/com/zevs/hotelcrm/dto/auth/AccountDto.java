@@ -38,6 +38,6 @@ public final class AccountDto {
                                 @NotBlank @Size(max = 100) String displayName, @Email @Size(max = 160) String email) {
     }
 
-    public record EmployeeView(Long id, String username, String displayName, String email, Role role, boolean active) {
+    public record EmployeeView(Long id, String username, String displayName, String email, String avatar, Role role, boolean active) {
     }
 }

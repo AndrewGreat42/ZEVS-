@@ -155,6 +155,32 @@ class CalendarApiTest {
         assertEquals(401, browser.send("POST", "/auth/refresh", null, null).statusCode());
     }
 
+    @Test void employeeListIncludesSavedPhotosForBothRoles() throws Exception {
+        Session admin = new Session();
+        admin.login("admin", "TestAdmin12345");
+        admin.write("POST", "/admin/employees", json.writeValueAsString(Map.of(
+                "username","photo-desk","password","PhotoDesk12345","role","RECEPTIONIST","displayName","Desk")), 201);
+        Session desk = new Session();
+        desk.login("photo-desk", "PhotoDesk12345");
+        for (var session : java.util.List.of(admin, desk)) {
+            var photo = new java.awt.image.BufferedImage(256, 256, java.awt.image.BufferedImage.TYPE_INT_RGB);
+            if (session == desk) photo.getRaster().setSample(0, 0, 0, 255);
+            var bytes = new java.io.ByteArrayOutputStream();
+            javax.imageio.ImageIO.write(photo, "jpeg", bytes);
+            String avatar = "data:image/jpeg;base64," + java.util.Base64.getEncoder().encodeToString(bytes.toByteArray());
+            var profile = session.write("PUT", "/auth/me", json.writeValueAsString(Map.of(
+                    "displayName","Employee","email","","phone","","avatar",avatar)), 200);
+            var match = admin.get("/admin/employees",200).findValues("username");
+            assertEquals(true, match.contains(profile.get("username")));
+            for (var employee : admin.get("/admin/employees",200)) {
+                if (employee.get("username").equals(profile.get("username")))
+                    assertEquals(profile.get("avatar"), employee.get("avatar"));
+            }
+            session.write("PUT", "/auth/me", json.writeValueAsString(Map.of(
+                    "displayName",profile.get("username").asText(),"email","","phone","","avatar","")), 200);
+        }
+    }
+
     @Test void threeRoleBookingAndBlockFlow()throws Exception{
         Session admin=new Session();admin.login("admin","TestAdmin12345");
         long room=admin.write("POST","/rooms","{\"number\":\"101\",\"category\":\"STANDARD\",\"capacity\":2,\"pricePerNight\":3500}",201).get("id").asLong();

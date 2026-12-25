@@ -7,6 +7,6 @@ public final class AccountMapper {
     private AccountMapper() {}
 
     public static AccountDto.EmployeeView from(Employee e) {
-        return new AccountDto.EmployeeView(e.getId(), e.getUsername(), e.displayName(), e.email(), e.role(), e.active());
+        return new AccountDto.EmployeeView(e.getId(), e.getUsername(), e.displayName(), e.email(), e.avatar(), e.role(), e.active());
     }
 }
